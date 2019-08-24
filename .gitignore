@@ -1,0 +1,9 @@
+.idea/
+
+venv/
+.env
+.pytest_cache/
+.coverage
+
+uwsgi.log
+*.sock

@@ -1,0 +1,16 @@
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+APP = os.getenv('FLASK_APP')
+ENV = os.getenv('FLASK_ENV')
+DEBUG = os.getenv('FLASK_DEBUG')
+RUN_PORT = os.getenv('FLASK_RUN_PORT')
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+
+DB_NAME = os.getenv('FLASK_DB_NAME')
+DB_USER = os.getenv('FLASK_DB_USER')
+DB_PASSWORD = os.getenv('FLASK_DB_PASSWORD')
+DB_HOST = os.getenv('FLASK_DB_HOST')
+DB_PORT = os.getenv('FLASK_DB_PORT')
