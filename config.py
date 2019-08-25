@@ -3,7 +3,7 @@ import os
 
 load_dotenv()
 
-APP = os.getenv('FLASK_APP')
+FLASK_APP = os.getenv('FLASK_APP')
 ENV = os.getenv('FLASK_ENV')
 DEBUG = os.getenv('FLASK_DEBUG')
 RUN_PORT = os.getenv('FLASK_RUN_PORT')
