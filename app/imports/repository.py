@@ -91,3 +91,21 @@ def bulk_upload_citizens(citizens, citizens_bulk_size, relatives_bulk_size):
     db.pool.putconn(db_conn)
 
     return import_id
+
+
+def has_not_existing_citizens(citizen_ids, import_id, citizen_id):
+    citizen_ids_params = ",".join(map(str, citizen_ids))
+    # sql = "select array_agg(citizen_id) @> '{%s}' from relatives;"
+    sql = "select array_agg(citizen_id) @> '{" + \
+          citizen_ids_params + \
+          "}' as bool from relatives_" + str(import_id) + ";"
+    db_conn = db.pool.getconn()
+
+    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute(sql)
+        res = cursor.fetchone()
+        print(res)
+
+    db.pool.putconn(db_conn)
+
+    return res['bool']
