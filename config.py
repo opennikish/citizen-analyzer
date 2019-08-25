@@ -14,6 +14,8 @@ DB_USER = os.getenv('FLASK_DB_USER')
 DB_PASSWORD = os.getenv('FLASK_DB_PASSWORD')
 DB_HOST = os.getenv('FLASK_DB_HOST')
 DB_PORT = os.getenv('FLASK_DB_PORT')
+DB_MIN_CONN_COUNT = os.getenv('FLASK_DB_MIN_CONN_COUNT')
+DB_MAX_CONN_COUNT = os.getenv('FLASK_DB_MAX_CONN_COUNT')
 
 # @todo: bulk upload import size
 # @todo: bulk upload relatives size
