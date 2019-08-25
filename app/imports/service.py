@@ -1,6 +1,7 @@
 import regex
 from werkzeug.exceptions import abort
 from datetime import datetime
+from flask import current_app
 
 from . import repository
 
@@ -68,5 +69,6 @@ def _validate_citizen(citizen):
 def import_citizens(citizens):
     _validate_users(citizens)
 
-    # @todo: Move bulk sizes to config
-    return repository.bulk_upload_citizens(citizens, 100, 1000)
+    bulk_citizen_count = current_app.config.get('IMPORT_BULK_CITIZEN_COUNT')
+    bulk_relatives_count = current_app.config.get('IMPORT_BULK_RELATIVES_COUNT')
+    return repository.bulk_upload_citizens(citizens, bulk_citizen_count, bulk_relatives_count)
