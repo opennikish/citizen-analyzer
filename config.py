@@ -15,3 +15,5 @@ DB_PASSWORD = os.getenv('FLASK_DB_PASSWORD')
 DB_HOST = os.getenv('FLASK_DB_HOST')
 DB_PORT = os.getenv('FLASK_DB_PORT')
 
+# @todo: bulk upload import size
+# @todo: bulk upload relatives size

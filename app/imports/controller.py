@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from werkzeug.exceptions import abort
 
 from . import service
 
@@ -12,6 +13,8 @@ def handle_import():
     # @todo: Verify that it's not something wrong
     payload = request.get_json()
 
+    if 'citizens' not in payload:
+        abort(400, 'Invalid JSON structure')
     import_id = service.import_citizens(payload.get('citizens'))
 
     return jsonify({'data': {'import_id': import_id}}), 201

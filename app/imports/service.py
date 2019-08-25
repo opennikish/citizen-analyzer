@@ -26,4 +26,5 @@ def _validate_citizen(citizen):
 def import_citizens(citizens):
     relatives_cache = _validate_users(citizens)
 
-    return repository.bulk_upload_citizens(citizens, relatives_cache)
+    # @todo: Move bulk sizes to config
+    return repository.bulk_upload_citizens(citizens, relatives_cache, 100, 100)
