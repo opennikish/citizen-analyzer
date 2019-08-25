@@ -3,7 +3,6 @@ import psycopg2
 from psycopg2 import pool
 import atexit
 
-
 this = sys.modules[__name__]
 
 this.pool = None
@@ -26,3 +25,5 @@ def init_app(app):
         port=app.config['DB_PORT'])
 
     atexit.register(db_close)
+
+    # @todo: fail-fast - check that import sequence exists

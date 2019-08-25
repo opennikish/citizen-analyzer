@@ -1,5 +1,5 @@
-from flask import Flask
-from app import db
+from flask import Flask, jsonify
+from app import db, imports
 
 
 def create_app(test_config=None):
@@ -10,9 +10,10 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     db.init_app(app)
+    imports.init_app(app)
 
-    @app.route("/")
-    def hello():
-        return "hello"
+    @app.errorhandler(400)
+    def bad_request(error):
+        return jsonify({'error': error.description}), 400
 
     return app
