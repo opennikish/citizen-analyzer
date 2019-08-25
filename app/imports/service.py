@@ -16,15 +16,13 @@ def _validate_users(citizens):
             if citizen['citizen_id'] not in relative_cache.get(rel_citizen_id, {}):
                 abort(400, "Invalid citizen relations")
 
-    return relative_cache
-
 
 def _validate_citizen(citizen):
     return True
 
 
 def import_citizens(citizens):
-    relatives_cache = _validate_users(citizens)
+    _validate_users(citizens)
 
     # @todo: Move bulk sizes to config
-    return repository.bulk_upload_citizens(citizens, relatives_cache, 100, 100)
+    return repository.bulk_upload_citizens(citizens, 100, 1000)

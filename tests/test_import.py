@@ -17,10 +17,21 @@ def test_valid_import(client):
     assert 'data' in response_json
     assert 'import_id' in response_json['data']
 
+    import_id = response_json['data']['import_id']
+
     db_conn = db.pool.getconn()
     with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
-        cursor.execute("select count(*) from import_{}".format(response_json['data']['import_id']))
+        cursor.execute("select count(*) from import_{}".format(import_id))
         count = cursor.fetchone()['count']
         assert count == len(citizens_json['citizens'])
 
-    # @todo: Check that relatives has been created
+    expected_relatives_count = 0
+    for citizen in citizens_json['citizens']:
+        expected_relatives_count += len(citizen['relatives'])
+
+    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute("select count(*) from relatives_{}".format(import_id))
+        count = cursor.fetchone()['count']
+        assert count == expected_relatives_count
+
+    db.pool.putconn(db_conn)
