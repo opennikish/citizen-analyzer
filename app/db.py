@@ -17,7 +17,7 @@ def db_close():
 def init_app(app):
     print("\nInitialize connection pool to DB..\n")
     this.pool = psycopg2.pool.SimpleConnectionPool(
-        1, 1,
+        1, 10,  # 10 - temporary to fix tests
         database=app.config['DB_NAME'],
         user=app.config['DB_USER'],
         password=app.config['DB_PASSWORD'],

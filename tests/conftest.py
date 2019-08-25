@@ -6,6 +6,8 @@ from app import create_app
 
 load_dotenv()
 
+# @todo: Move to config
+os.environ["FLASK_RUN_PORT"] = '8001'
 
 @pytest.fixture(scope="session")
 def app():
