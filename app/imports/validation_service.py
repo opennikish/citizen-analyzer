@@ -3,7 +3,7 @@ from datetime import datetime
 import regex
 from werkzeug.exceptions import abort
 
-#  @todo: !! Refactor duplication (`_validate_citizen` and `validate_citizen`)
+# @todo: Completely refactor or use some validation library
 
 CITIZEN_REQUIRED_FIELDS = {
     'citizen_id', 'town', 'street', 'building', 'apartment', 'name', 'birth_date', 'gender', 'relatives'
@@ -39,37 +39,61 @@ def validate_citizens(citizens):
         abort(400, "Citizen IDs must be unique")
 
 
-def _validate_citizen(citizen):
-    # @todo: Put citizen id for error message: "... , id: {}".format(citizen.get('citizen_id')))
+def validate_citizen(citizen):
+    _validate_citizen(citizen, False)
 
-    if len(CITIZEN_REQUIRED_FIELDS ^ set(citizen.keys())) > 0:
-        abort(400, "Invalid JSON structure")
 
-    if type(citizen['relatives']) is not list:
-        abort(400, "Invalid JSON structure")
-    for r_id in citizen['relatives']:
-        if type(r_id) is not int:
-            abort(400, "Invalid JSON structure")
+def _validate_citizen(citizen, required_all=True):
+    if required_all and len(CITIZEN_REQUIRED_FIELDS ^ set(citizen.keys())) > 0:
+        abort(400, "Invalid JSON structure1")
 
-    # @todo: Refactor this mess
-    for field in BASIC_FIELDS:
-        if not validate_basic(citizen[field]):
+    if not required_all and len(set(citizen.keys()) - CITIZEN_REQUIRED_FIELDS) > 0:
+        abort(400, "Invalid JSON structure2")
+        return
+
+    if not required_all and 'citizen_id' in citizen:
+        abort(400, "Invalid JSON structur3")
+        return
+
+    for field in CITIZEN_REQUIRED_FIELDS:
+        if (field not in citizen) and not required_all:
+            continue
+
+        if field == 'citizen_id' and (type(citizen['citizen_id']) is not int):
             abort(400, "Invalid citizen")
 
-    if (type(citizen['citizen_id']) is not int) or (citizen['citizen_id'] < 1):
-        abort(400, "Invalid citizen")
+        if field == 'citizen_id' and citizen['citizen_id'] < 1:
+            abort(400, "Invalid citizen")
 
-    if (type(citizen['name']) is not str) or (len(citizen['name'].strip()) > 256) or (len(citizen['name'].strip()) < 1):
-        abort(400, "Invalid citizen")
+        if field in BASIC_FIELDS:
+            if not validate_basic(citizen[field]):
+                abort(400, "Invalid citizen")
 
-    if type(citizen['apartment']) is not int or citizen['apartment'] < 0:
-        abort(400, "Invalid citizen")
+        if field == 'name' and (type(citizen['name']) is not str):
+            abort(400, "Invalid citizen")
+        if field == 'name' and (len(citizen['name'].strip()) > 256 or len(citizen['name'].strip()) < 1):
+            abort(400, "Invalid citizen")
 
-    if type(citizen['gender']) is not str or citizen['gender'].strip() not in GENDER_CONSTRAINS:
-        abort(400, "Invalid citizen")
+        if field == 'apartment' and (type(citizen['apartment']) is not int):
+            abort(400, "Invalid citizen")
 
-    if type(citizen['birth_date']) is str:
-        validate_date(citizen['birth_date'])
+        if field == 'apartment' and citizen['apartment'] < 1:
+            abort(400, "Invalid citizen")
+
+        if field == 'gender' and (
+                type(citizen['gender']) is not str or citizen['gender'].strip() not in GENDER_CONSTRAINS):
+            abort(400, "Invalid citizen")
+
+        if field == 'birth_date':
+            validate_date(citizen['birth_date'])
+
+        if field == 'relatives':
+            if type(citizen['relatives']) is not list:
+                abort(400, "Invalid JSON structure")
+
+            for r_id in citizen['relatives']:
+                if type(r_id) is not int:
+                    abort(400, "Invalid JSON structure")
 
 
 def validate_date(date_):
@@ -83,42 +107,3 @@ def validate_date(date_):
             abort(400, "Invalid date")
     except (ValueError, Exception):
         abort(400, "Invalid date")
-
-
-def validate_citizen(citizen):
-    # @todo: Put citizen id for error message: "... , id: {}".format(citizen.get('citizen_id')))
-
-    if len(set(citizen.keys()) - CITIZEN_REQUIRED_FIELDS) > 0:
-        abort(400, "Invalid JSON structure")
-
-    if 'citizen_id' in citizen:
-        abort(400, "Invalid JSON structure")
-
-    # @todo: Refactor this mess
-    for field in CITIZEN_REQUIRED_FIELDS:
-        if field not in citizen:
-            continue
-
-        if field in BASIC_FIELDS:
-            if not validate_basic(citizen[field]):
-                abort(400, "Invalid citizen")
-
-        if field == 'name' and (type(citizen['name']) is not str or len(citizen['name'].strip()) > 256):
-            abort(400, "Invalid citizen")
-
-        if field == 'apartment' and (type(citizen['apartment']) is not int or citizen['apartment'] < 0):
-            abort(400, "Invalid citizen")
-
-        if field == 'gender' and (
-                type(citizen['gender']) is not str or citizen['gender'].strip() not in GENDER_CONSTRAINS):
-            abort(400, "Invalid citizen")
-
-        if field == 'birth_date':
-            validate_date(citizen['birth_date'])
-
-        if field == 'relatives':
-            if type(citizen['relatives']) is not list:
-                abort(400, "Invalid JSON structure")
-            for r_id in citizen['relatives']:
-                if type(r_id) is not int:
-                    abort(400, "Invalid JSON structure")

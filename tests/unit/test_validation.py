@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta
 from werkzeug.exceptions import HTTPException, BadRequest
-from app.imports.validation_service import validate_citizens
+from app.imports.validation_service import validate_citizens, validate_citizen
 
 
 class ValidationTestCase(unittest.TestCase):
@@ -18,11 +18,20 @@ class ValidationTestCase(unittest.TestCase):
             'relatives': []
         }
 
+    def test_fail_with_extra_fields(self):
+        self.citizen['EXTRA'] = 'EXTRA FIELD'
+        self.__asert_raises(self.citizen)
+
+    def test_fail_with_missed_fields(self):
+        self.citizen.pop('town')
+        self.__asert_raises(self.citizen)
+
     def test_invalid_number_field(self):
         number_fields = ['citizen_id', 'apartment']
         invalid_numbers = [-5, 0, [], {}, "", "5"]
         self.__assert_validation_failed(number_fields, invalid_numbers)
 
+    # !!
     def test_valid_numbers(self):
         number_fields = ['citizen_id', 'apartment']
         valid_numbers = [999999999999999999999999999999, 1]
@@ -30,41 +39,33 @@ class ValidationTestCase(unittest.TestCase):
         self.__assert_validation_passed(number_fields, valid_numbers)
 
     def test_invalid_strings(self):
-
         string_fields = ['town', 'street', 'building']
-
-        # @todo: ['', {}, [], 0, 123, None, -4, '4'], len 256
         long_string = long_string = 257 * 'a'
-        invalid_strings = ['_', '-', '.', '""', '!!!', '$$', long_string]
-
+        invalid_strings = ['_', '-', '.', '""', '!!!', '$$', long_string, '', {}, [], 0, 123, None, -4]
         self.__assert_validation_failed(string_fields, invalid_strings)
 
     def test_valid_strings(self):
         string_fields = ['town', 'street', 'building']
         long_string = 256 * 'a'
         valid_values = ['[a]', 'abc1', '1abc', '16к7стр5', long_string]
-
         self.__assert_validation_passed(string_fields, valid_values)
 
     def test_invalid_name(self):
         string_fields = ['name']
-
-        # @todo: ['', {}, [], 0, 123, None, -4, '4'], len 256
-        # invalid_strings = ['', {}, [], 0, 123, None, -4, '4']
-        invalid_strings = ['']
-
+        long_string = 257 * 'a'
+        invalid_strings = ['', {}, [], 0, 123, None, -4, long_string]
         self.__assert_validation_failed(string_fields, invalid_strings)
 
     def test_valid_name(self):
         string_fields = ['name']
-        invalid_strings = ['abc', '...', '!', '@', '1']
+        long_string = 256 * 'a'
+        invalid_strings = ['abc', '...', '!', '@', '1', long_string]
         self.__assert_validation_passed(string_fields, invalid_strings)
 
     def test_invalid_date(self):
         string_fields = ['birth_date']
-        # @todo: ['', {}, [], 0, 123, None, -4, '4']
         tomorrow = (datetime.now() + timedelta(days=1)).strftime('%d.%m.%Y')
-        invalid_dates = ['31.02.2019', tomorrow]
+        invalid_dates = ['31.02.2019', tomorrow, '', {}, [], 0, 123, None, -4, '4']
         self.__assert_validation_failed(string_fields, invalid_dates)
 
     def test_valid_date(self):
@@ -74,10 +75,8 @@ class ValidationTestCase(unittest.TestCase):
         self.__assert_validation_passed(string_fields, valid_dates)
 
     def test_invalid_gender(self):
-        # @todo: [ 123, {}, [], "", 'abc']
-        #       ['', {}, [], 0, 123, None, -4, '4']
         number_fields = ['gender']
-        invalid_values = ['malefe']
+        invalid_values = ['malefe', 123, {}, [], "", 'abc', '', {}, [], 0, 123, None, -4, '4']
         self.__assert_validation_failed(number_fields, invalid_values)
 
     def test_valid_gender(self):
@@ -110,10 +109,21 @@ class ValidationTestCase(unittest.TestCase):
     def __asert_raises(self, citizen):
         with self.assertRaises(BadRequest) as http_error:
             validate_citizens([citizen])
+
+            validate_citizen(citizen)
+
+            _citizen = citizen.copy()
+            _citizen.pop('citizen_id')
+            validate_citizen(_citizen)
+
             self.assertEqual(http_error.exception.code, 400)
 
     def __asert_not_raises(self, citizen):
         try:
             validate_citizens([citizen])
+
+            _citizen = citizen.copy()
+            _citizen.pop('citizen_id')
+            validate_citizen(_citizen)
         except BadRequest:
             self.fail('BadRequest for valid citizen id')
