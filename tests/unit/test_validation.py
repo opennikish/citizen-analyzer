@@ -28,13 +28,13 @@ class ValidationTestCase(unittest.TestCase):
 
     def test_invalid_number_field(self):
         number_fields = ['citizen_id', 'apartment']
-        invalid_numbers = [-5, 0, [], {}, "", "5"]
+        # invalid_numbers = [-5, 0, [], {}, "", "5"]
+        invalid_numbers = [-5, [], {}, "", "5"]
         self.__assert_validation_failed(number_fields, invalid_numbers)
 
-    # !!
     def test_valid_numbers(self):
         number_fields = ['citizen_id', 'apartment']
-        valid_numbers = [999999999999999999999999999999, 1]
+        valid_numbers = [999999999999999999999999999999, 1, 0]
 
         self.__assert_validation_passed(number_fields, valid_numbers)
 

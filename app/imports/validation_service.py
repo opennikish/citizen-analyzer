@@ -66,7 +66,7 @@ def _validate_citizen(citizen, required_all=True):
             _validate_num(field_value)
 
         if field == 'gender' and (
-                type(field_value) is not str or field_value.strip() not in GENDER_CONSTRAINS):
+                type(field_value) is not str or field_value not in GENDER_CONSTRAINS):
             abort(400, "Invalid citizen")
 
         if field == 'birth_date':
@@ -79,7 +79,7 @@ def _validate_citizen(citizen, required_all=True):
 def _validate_num(value):
     if type(value) is not int:
         abort(400, "Invalid citizen")
-    if value < 1:
+    if value < 0:
         abort(400, "Invalid citizen")
 
 
@@ -97,7 +97,7 @@ def _validate_date(date_):
         abort(400, "Invalid date")
 
     try:
-        birth_date = datetime.strptime(date_.strip(), "%d.%m.%Y")
+        birth_date = datetime.strptime(date_, "%d.%m.%Y")
         now = datetime.now()
         if birth_date > now:
             abort(400, "Invalid date")
