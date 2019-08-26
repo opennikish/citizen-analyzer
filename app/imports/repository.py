@@ -36,7 +36,30 @@ VALUES %s'''
 INSERT_CITIZENS_MAPPER_TEMPLATE = '(%(citizen_id)s, %(town)s, %(street)s, %(building)s, %(apartment)s, %(name)s,' \
                                   ' %(birth_date)s, %(gender)s)'
 
-INSERT_RELATIVES_SQL = '''INSERT INTO {} (citizen_id, relative_citizen_id) VALUES %s'''
+INSERT_RELATIVES_SQL = '''INSERT INTO relatives_{} (citizen_id, relative_citizen_id) VALUES %s'''
+
+GET_RELATIVE_IDS = '''SELECT relative_citizen_id FROM relatives_{import_id}
+    WHERE citizen_id = {citizen_id};
+'''
+
+DELETE_RELATIVE_IDS = '''DELETE FROM relatives_{import_id}
+WHERE (citizen_id = {citizen_id} AND relative_citizen_id IN %s )
+OR (citizen_id IN %s AND relative_citizen_id={citizen_id});
+'''
+
+ADD_RELATIVES_SQL = '''INSERT INTO relatives_{import_id} VALUES %s
+'''
+
+GET_CITIZENS_SQL = '''SELECT citizen_id, town, street, building, apartment, name, birth_date, gender, relatives,
+    array(select relative_citizen_id from relatives_{import_id} as r where r.citizen_id = i.citizen_id) as relatives 
+    FROM import_{import_id} as i;
+    '''
+
+GET_CITIZEN_SQL = '''SELECT citizen_id, town, street, building, apartment, name, birth_date, gender,
+    array(select relative_citizen_id from relatives_{import_id} as r where r.citizen_id = i.citizen_id) as relatives 
+    FROM import_{import_id} as i
+    WHERE i.citizen_id = {citizen_id}
+    '''
 
 
 def _generate_import_id(db_conn):
@@ -73,10 +96,8 @@ def _bulk_upload_relatives(db_conn, citizens, bulk_size, import_id):
     to_upload = [[citizen['citizen_id'], rel_citizen_id] for citizen in citizens for rel_citizen_id in
                  citizen['relatives']]
 
-    table_name = "relatives_{}".format(import_id)
-
     with db_conn.cursor() as cursor:
-        execute_values(cursor, INSERT_RELATIVES_SQL.format(table_name), to_upload,
+        execute_values(cursor, INSERT_RELATIVES_SQL.format(import_id), to_upload,
                        template=None, page_size=bulk_size)
 
 
@@ -98,7 +119,7 @@ def has_not_existing_citizens(citizen_ids, import_id, citizen_id):
     # sql = "select array_agg(citizen_id) @> '{%s}' from relatives;"
     sql = "select array_agg(citizen_id) @> '{" + \
           citizen_ids_params + \
-          "}' as bool from relatives_" + str(import_id) + ";"
+          "}' as bool from import_" + str(import_id) + ";"
     db_conn = db.pool.getconn()
 
     with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
@@ -108,4 +129,47 @@ def has_not_existing_citizens(citizen_ids, import_id, citizen_id):
 
     db.pool.putconn(db_conn)
 
-    return res['bool']
+    return not res['bool']
+
+
+def get_citizen_relatives(import_id, citizen_id):
+    db_conn = db.pool.getconn()
+    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute(GET_RELATIVE_IDS.format(import_id=import_id, citizen_id=citizen_id))
+        relative_ids = cursor.fetchall()
+
+    db_conn.commit()
+    db.pool.putconn(db_conn)
+
+    return {value['relative_citizen_id'] for value in relative_ids}
+
+
+def delete_citizen_relatives(import_id, citizen_id, to_delete_rel_ids):
+    db_conn = db.pool.getconn()
+    with db_conn.cursor() as cursor:
+        cursor.execute(DELETE_RELATIVE_IDS.format(import_id=import_id, citizen_id=citizen_id),
+                       tuple([to_delete_rel_ids, to_delete_rel_ids]))
+
+    db_conn.commit()
+    db.pool.putconn(db_conn)
+
+
+def add_citizen_relatives(import_id, citizen_id, new_rels):
+    db_conn = db.pool.getconn()
+    with db_conn.cursor() as cursor:
+        execute_values(cursor, INSERT_RELATIVES_SQL.format(import_id), new_rels, template=None, page_size=1000)
+
+    db_conn.commit()
+    db.pool.putconn(db_conn)
+
+
+def get_citizen(import_id, citizen_id):
+    db_conn = db.pool.getconn()
+    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute(GET_CITIZEN_SQL.format(import_id=import_id, citizen_id=citizen_id))
+        citizen = cursor.fetchone()
+
+    db_conn.commit()
+    db.pool.putconn(db_conn)
+
+    return citizen

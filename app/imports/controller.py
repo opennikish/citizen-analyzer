@@ -50,5 +50,6 @@ def handle_citizen_update(import_id, citizen_id):
     if type(payload.get('data')) is not dict:
         abort(400, 'Invalid JSON structure')
 
-    service.update_citizen(payload['data'], import_id, citizen_id)
-    return jsonify({'data': {'import_id': import_id}}), 200
+    _citizen = service.update_citizen(payload['data'], import_id, citizen_id)
+
+    return jsonify({'data': _citizen}), 200
