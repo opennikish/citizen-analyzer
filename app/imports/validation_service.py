@@ -59,7 +59,7 @@ def _validate_citizen(citizen):
     if (type(citizen['citizen_id']) is not int) or (citizen['citizen_id'] < 1):
         abort(400, "Invalid citizen")
 
-    if (type(citizen['name']) is not str) or (len(citizen['name'].strip()) >= 256) or (len(citizen['name'].strip()) < 1):
+    if (type(citizen['name']) is not str) or (len(citizen['name'].strip()) > 256) or (len(citizen['name'].strip()) < 1):
         abort(400, "Invalid citizen")
 
     if type(citizen['apartment']) is not int or citizen['apartment'] < 0:
@@ -103,7 +103,7 @@ def validate_citizen(citizen):
             if not validate_basic(citizen[field]):
                 abort(400, "Invalid citizen")
 
-        if field == 'name' and (type(citizen['name']) is not str or len(citizen['name'].strip()) >= 256):
+        if field == 'name' and (type(citizen['name']) is not str or len(citizen['name'].strip()) > 256):
             abort(400, "Invalid citizen")
 
         if field == 'apartment' and (type(citizen['apartment']) is not int or citizen['apartment'] < 0):

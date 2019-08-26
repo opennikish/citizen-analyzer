@@ -30,17 +30,19 @@ class ValidationTestCase(unittest.TestCase):
         self.__assert_validation_passed(number_fields, valid_numbers)
 
     def test_invalid_strings(self):
+
         string_fields = ['town', 'street', 'building']
 
         # @todo: ['', {}, [], 0, 123, None, -4, '4'], len 256
-        invalid_strings = ['_', '-', '.', '""', '!!!', '$$']
+        long_string = long_string = 257 * 'a'
+        invalid_strings = ['_', '-', '.', '""', '!!!', '$$', long_string]
 
         self.__assert_validation_failed(string_fields, invalid_strings)
 
     def test_valid_strings(self):
-        # @todo: len 256
         string_fields = ['town', 'street', 'building']
-        valid_values = ['[a]', 'abc1', '1abc', '16к7стр5']
+        long_string = 256 * 'a'
+        valid_values = ['[a]', 'abc1', '1abc', '16к7стр5', long_string]
 
         self.__assert_validation_passed(string_fields, valid_values)
 
