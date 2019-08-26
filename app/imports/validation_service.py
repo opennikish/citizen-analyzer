@@ -45,14 +45,14 @@ def validate_citizen(citizen):
 
 def _validate_citizen(citizen, required_all=True):
     if required_all and len(CITIZEN_REQUIRED_FIELDS ^ set(citizen.keys())) > 0:
-        abort(400, "Invalid JSON structure1")
+        abort(400, "Invalid JSON structure")
 
     if not required_all and len(set(citizen.keys()) - CITIZEN_REQUIRED_FIELDS) > 0:
-        abort(400, "Invalid JSON structure2")
+        abort(400, "Invalid JSON structure")
         return
 
     if not required_all and 'citizen_id' in citizen:
-        abort(400, "Invalid JSON structur3")
+        abort(400, "Invalid JSON structure")
         return
 
     for field in CITIZEN_REQUIRED_FIELDS:
