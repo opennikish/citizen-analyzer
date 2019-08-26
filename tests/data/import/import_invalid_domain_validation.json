@@ -1,0 +1,115 @@
+{
+  "citizens": [
+    {
+      "citizen_id": 1,
+      "town": 123,
+      "street": "Льва Толстого",
+      "building": "16к7стр5",
+      "apartment": 7,
+      "name": "Invalid Date",
+      "birth_date": "01.18.1991",
+      "gender": "male",
+      "relatives": [2, 3, 4]
+    },
+    {
+      "citizen_id": 2,
+      "town": "Москва",
+      "street": 123,
+      "building": "_",
+      "apartment": 7,
+      "name": "Василиса Пупкина",
+      "birth_date": "01.04.1992",
+      "gender": "female",
+      "relatives": [1, 5, 6, 7]
+    },
+    {
+      "citizen_id": 3,
+      "town": "Москва",
+      "street": "Льва Толстого",
+      "building": "16к7стр5",
+      "apartment": -7,
+      "name": "Василиса Пупкина",
+      "birth_date": "01.04.1993",
+      "gender": "female",
+      "relatives": [1]
+    },
+    {
+      "citizen_id": 4,
+      "town": "Москва",
+      "street": "Льва Толстого",
+      "building": "16к7стр5",
+      "apartment": 7,
+      "name": "",
+      "birth_date": "31.02.2019",
+      "gender": "male",
+      "relatives": [1]
+    },
+    {
+      "citizen_id": 5,
+      "town": "Москва",
+      "street": "Льва Толстого",
+      "building": "16к7стр5",
+      "apartment": 7,
+      "name": "Вася Пупкин",
+      "birth_date": "01.04.1995",
+      "gender": "malefe",
+      "relatives": [2]
+    },
+    {
+      "citizen_id": 6,
+      "town": "Москва",
+      "street": "_________",
+      "building": "_________",
+      "apartment": 7,
+      "name": "Вася Пупкин",
+      "birth_date": "01.04.1996",
+      "gender": "male",
+      "relatives": [2]
+    },
+
+    {
+      "citizen_id": 7,
+      "town": "Москва",
+      "street": "Льва Толстого",
+      "building": "aa123bb",
+      "apartment": 7,
+      "name": "Вася Пупкин",
+      "birth_date": "26.08.2019",
+      "gender": "male",
+      "relatives": [2]
+    },
+    {
+      "citizen_id": 8,
+      "town": "Москва",
+      "street": "Льва Толстого",
+      "building": "16к7стр5",
+      "apartment": 7,
+      "name": "Вася Пупкин",
+      "birth_date": "01.04.1997",
+      "gender": "male",
+      "relatives": [9, 10]
+    },
+    {
+      "citizen_id": 9,
+      "town": "Москва",
+      "street": "Льва Толстого",
+      "building": "16к7стр5",
+      "apartment": 7,
+      "name": "Вася Пупкин",
+      "birth_date": "01.04.1997",
+      "gender": "male",
+      "relatives": [8]
+    },
+    {
+      "citizen_id": 10,
+      "town": "Москва",
+      "street": "Льва Толстого",
+      "building": "16к7стр5",
+      "apartment": 7,
+      "name": "Вася Пупкин",
+      "birth_date": "вв01.04.1997",
+      "gender": "female",
+      "relatives": [8]
+    }
+  ]
+}

@@ -16,9 +16,11 @@ GENDER_CONSTRAINS = ['male', 'female']
 
 
 def validate_basic(_str):
+    if type(_str) is not str:
+        return False
     _str = _str.strip()
-    return type(_str) is str and len(_str) <= 256 and (HAS_AT_LEAST_ONE_LETTER.search(_str) is not None
-                                                       or HAS_AT_LEAST_ONE_NUMBER.search(_str) is not None)
+    return len(_str) <= 256 and (HAS_AT_LEAST_ONE_LETTER.search(_str) is not None
+                                 or HAS_AT_LEAST_ONE_NUMBER.search(_str) is not None)
 
 
 def validate_citizens(citizens):

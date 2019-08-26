@@ -14,7 +14,8 @@ def _make_valid_json_strings():
     ]
 
     _valid_json_strings.extend(_read_files([
-        'tests/data/import/valid_import.json'
+        'tests/data/import/valid_import.json',
+        'tests/data/import/valid_import2.json'
     ]))
 
     return _valid_json_strings
@@ -51,7 +52,9 @@ def _make_invalid_json_strings():
 
     _invalid_json_strings.extend(_read_files([
         'tests/data/import/invalid_import_missed_fields.json',
-        'tests/data/import/invalid_import_extra_fields.json'
+        'tests/data/import/invalid_import_extra_fields.json',
+        'tests/data/import/import_invalid_relatives.json',
+        'tests/data/import/import_invalid_domain_validation.json',
     ]))
 
     return _invalid_json_strings

@@ -51,4 +51,4 @@ def handle_citizen_update(import_id, citizen_id):
         abort(400, 'Invalid JSON structure')
 
     service.update_citizen(payload['data'], import_id, citizen_id)
-    return jsonify({'data': {'import_id': import_id}}), 201
+    return jsonify({'data': {'import_id': import_id}}), 200
