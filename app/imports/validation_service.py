@@ -8,19 +8,11 @@ from werkzeug.exceptions import abort
 CITIZEN_REQUIRED_FIELDS = {
     'citizen_id', 'town', 'street', 'building', 'apartment', 'name', 'birth_date', 'gender', 'relatives'
 }
-HAS_AT_LEAST_ONE_LETTER = regex.compile("\p{L}+")
-HAS_AT_LEAST_ONE_NUMBER = regex.compile("\d+")
+HAS_LETTER = regex.compile("\p{L}+")
+HAS_NUMBER = regex.compile("\d+")
 
 BASIC_FIELDS = ['town', 'street', 'building']
 GENDER_CONSTRAINS = ['male', 'female']
-
-
-def validate_basic(_str):
-    if type(_str) is not str:
-        return False
-    _str = _str.strip()
-    return len(_str) <= 256 and (HAS_AT_LEAST_ONE_LETTER.search(_str) is not None
-                                 or HAS_AT_LEAST_ONE_NUMBER.search(_str) is not None)
 
 
 def validate_citizens(citizens):
@@ -59,44 +51,48 @@ def _validate_citizen(citizen, required_all=True):
         if (field not in citizen) and not required_all:
             continue
 
-        if field == 'citizen_id' and (type(citizen['citizen_id']) is not int):
-            abort(400, "Invalid citizen")
+        field_value = citizen[field]
 
-        if field == 'citizen_id' and citizen['citizen_id'] < 1:
-            abort(400, "Invalid citizen")
+        if field == 'citizen_id':
+            _validate_num(field_value)
 
         if field in BASIC_FIELDS:
-            if not validate_basic(citizen[field]):
-                abort(400, "Invalid citizen")
+            _validate_string(field_value, True)
 
-        if field == 'name' and (type(citizen['name']) is not str):
-            abort(400, "Invalid citizen")
-        if field == 'name' and (len(citizen['name'].strip()) > 256 or len(citizen['name'].strip()) < 1):
-            abort(400, "Invalid citizen")
+        if field == 'name':
+            _validate_string(field_value)
 
-        if field == 'apartment' and (type(citizen['apartment']) is not int):
-            abort(400, "Invalid citizen")
-
-        if field == 'apartment' and citizen['apartment'] < 1:
-            abort(400, "Invalid citizen")
+        if field == 'apartment':
+            _validate_num(field_value)
 
         if field == 'gender' and (
-                type(citizen['gender']) is not str or citizen['gender'].strip() not in GENDER_CONSTRAINS):
+                type(field_value) is not str or field_value.strip() not in GENDER_CONSTRAINS):
             abort(400, "Invalid citizen")
 
         if field == 'birth_date':
-            validate_date(citizen['birth_date'])
+            _validate_date(citizen['birth_date'])
 
         if field == 'relatives':
-            if type(citizen['relatives']) is not list:
-                abort(400, "Invalid JSON structure")
-
-            for r_id in citizen['relatives']:
-                if type(r_id) is not int:
-                    abort(400, "Invalid JSON structure")
+            _validate_relatives_format(citizen['relatives'])
 
 
-def validate_date(date_):
+def _validate_num(value):
+    if type(value) is not int:
+        abort(400, "Invalid citizen")
+    if value < 1:
+        abort(400, "Invalid citizen")
+
+
+def _validate_relatives_format(relatives):
+    if type(relatives) is not list:
+        abort(400, "Invalid JSON structure")
+
+    for r_id in relatives:
+        if type(r_id) is not int:
+            abort(400, "Invalid JSON structure")
+
+
+def _validate_date(date_):
     if type(date_) is not str:
         abort(400, "Invalid date")
 
@@ -107,3 +103,14 @@ def validate_date(date_):
             abort(400, "Invalid date")
     except (ValueError, Exception):
         abort(400, "Invalid date")
+
+
+def _validate_string(s, check_chars=False):
+    if type(s) is not str:
+        abort(400, "Invalid citizen")
+
+    if len(s) > 256 or len(s) < 1:
+        abort(400, "Invalid citizen")
+
+    if check_chars and HAS_LETTER.search(s) is None and HAS_NUMBER.search(s) is None:
+        abort(400, "Invalid citizen")
