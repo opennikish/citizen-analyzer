@@ -53,3 +53,10 @@ def handle_citizen_update(import_id, citizen_id):
     _citizen = service.update_citizen(payload['data'], import_id, citizen_id)
 
     return jsonify({'data': _citizen}), 200
+
+
+@bp.route("/imports/<int:import_id>/citizens", methods=('GET',))
+def handle_get_citizens(import_id):
+    citizens = service.get_citizens(import_id)
+
+    return jsonify({'data': citizens}), 200

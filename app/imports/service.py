@@ -39,3 +39,7 @@ def update_citizen(citizen, import_id, citizen_id):
         repository.add_citizen_relatives(import_id, citizen_id, tuple(new_rels))
 
     return repository.get_citizen(import_id, citizen_id)
+
+
+def get_citizens(import_id):
+    return repository.get_citizens(import_id)

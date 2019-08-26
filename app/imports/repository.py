@@ -50,7 +50,7 @@ OR (citizen_id IN %s AND relative_citizen_id={citizen_id});
 ADD_RELATIVES_SQL = '''INSERT INTO relatives_{import_id} VALUES %s
 '''
 
-GET_CITIZENS_SQL = '''SELECT citizen_id, town, street, building, apartment, name, birth_date, gender, relatives,
+GET_CITIZENS_SQL = '''SELECT citizen_id, town, street, building, apartment, name, birth_date, gender,
     array(select relative_citizen_id from relatives_{import_id} as r where r.citizen_id = i.citizen_id) as relatives 
     FROM import_{import_id} as i;
     '''
@@ -169,7 +169,17 @@ def get_citizen(import_id, citizen_id):
         cursor.execute(GET_CITIZEN_SQL.format(import_id=import_id, citizen_id=citizen_id))
         citizen = cursor.fetchone()
 
-    db_conn.commit()
     db.pool.putconn(db_conn)
 
     return citizen
+
+
+def get_citizens(import_id):
+    db_conn = db.pool.getconn()
+    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute(GET_CITIZENS_SQL.format(import_id=import_id))
+        citizens = cursor.fetchall()
+
+    db.pool.putconn(db_conn)
+
+    return citizens
