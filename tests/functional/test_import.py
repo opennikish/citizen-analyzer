@@ -7,6 +7,7 @@ from app import db
 
 
 # @todo: Move helpers to separate module
+# @todo: !! Check missed fields
 
 def _make_valid_json_strings():
     _valid_json_strings = [
@@ -14,8 +15,8 @@ def _make_valid_json_strings():
     ]
 
     _valid_json_strings.extend(_read_files([
-        'tests/data/import/valid_import.json',
-        'tests/data/import/valid_import2.json'
+        'tests/functional/data/import/valid_import.json',
+        'tests/functional/data/import/valid_import2.json'
     ]))
 
     return _valid_json_strings
@@ -32,8 +33,8 @@ def _make_corrupted_json_strings():
     ]
 
     _corrupted_json_strings.extend(_read_files([
-        'tests/data/import/import_corrupted_json_lost_bracket.json',
-        'tests/data/import/import_corrupted_json_truncated.json'
+        'tests/functional/data/import/import_corrupted_json_lost_bracket.json',
+        'tests/functional/data/import/import_corrupted_json_truncated.json'
     ]))
 
     return _corrupted_json_strings
@@ -51,10 +52,11 @@ def _make_invalid_json_strings():
     ]
 
     _invalid_json_strings.extend(_read_files([
-        'tests/data/import/invalid_import_missed_fields.json',
-        'tests/data/import/invalid_import_extra_fields.json',
-        'tests/data/import/import_invalid_relatives.json',
-        'tests/data/import/import_invalid_domain_validation.json',
+        'tests/functional/data/import/invalid_import_missed_fields.json',
+        'tests/functional/data/import/invalid_import_extra_fields.json',
+        'tests/functional/data/import/import_invalid_relatives.json',
+        'tests/functional/data/import/import_invalid_domain_validation.json',
+        'tests/functional/data/import/invalid_import_non_uniq_citizens.json',
     ]))
 
     return _invalid_json_strings

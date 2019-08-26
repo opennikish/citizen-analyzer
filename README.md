@@ -8,5 +8,6 @@ Test task for Yandex Backend School
 python run.py
     
 # Run tests
-python -m pytest tests/ 
+python -m pytest tests/functional
+python -m unittest discover tests/unit 
 ```
