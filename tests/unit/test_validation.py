@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timedelta
 from werkzeug.exceptions import HTTPException, BadRequest
 from app.imports.validation_service import validate_citizens
 
@@ -43,7 +44,6 @@ class ValidationTestCase(unittest.TestCase):
 
         self.__assert_validation_passed(string_fields, valid_values)
 
-    # ['', {}, [], 0, 123, None, -4, '4']
     def test_invalid_name(self):
         string_fields = ['name']
 
@@ -58,27 +58,22 @@ class ValidationTestCase(unittest.TestCase):
         invalid_strings = ['abc', '...', '!', '@', '1']
         self.__assert_validation_passed(string_fields, invalid_strings)
 
-    # generate today, 31.02.2019
-    # ['', {}, [], 0, 123, None, -4, '4']
     def test_invalid_date(self):
         string_fields = ['birth_date']
-
         # @todo: ['', {}, [], 0, 123, None, -4, '4']
-        # generate today + 1
-        invalid_dates = ['31.02.2019', '27.08.2019']
+        tomorrow = (datetime.now() + timedelta(days=1)).strftime('%d.%m.%Y')
+        invalid_dates = ['31.02.2019', tomorrow]
         self.__assert_validation_failed(string_fields, invalid_dates)
 
     def test_valid_date(self):
         string_fields = ['birth_date']
-
-        # @todo: [25.08.2019] - generate today, [31.12.2000]
-        # generate today + 1
-        valid_dates = ['25.08.2019', '31.12.2000', '26.08.2019']
+        today = datetime.now().strftime('%d.%m.%Y')
+        valid_dates = ['25.08.2019', '31.12.2000', today]
         self.__assert_validation_passed(string_fields, valid_dates)
 
     def test_invalid_gender(self):
-        # @todo: ['malefe', 123, {}, [], "", 'abc']
-        #     # ['', {}, [], 0, 123, None, -4, '4']
+        # @todo: [ 123, {}, [], "", 'abc']
+        #       ['', {}, [], 0, 123, None, -4, '4']
         number_fields = ['gender']
         invalid_values = ['malefe']
         self.__assert_validation_failed(number_fields, invalid_values)
