@@ -118,11 +118,9 @@ Create some `projects` directory and clone the repo:
 mkdir projects
 cd projects
 
-# If you server SSH in the repo, use ssh:
 git clone git@github.com:nvasiliev/citizen-analyzer.git
-
-# If you don't have, use http
-git clone https://github.com/nvasiliev/citizen-analyzer.git
+# Use `http` if you don't have a ssh key
+# git clone https://github.com/nvasiliev/citizen-analyzer.git
 
 cd citizen-analyzer
 ```
@@ -163,11 +161,16 @@ sudo vim /etc/nginx/nginx.conf
 Change / update the following values:
 ```
 events {
+        ...
         # Determines how much clients will be served per worker
-        worker_connections 1024; 
+        worker_connections 1024;
+        ... 
 }
 
+...
+
 http {
+    ...
     # allow the server to close connection on non responding client, this will free up memory
     reset_timedout_connection on;
 
@@ -179,6 +182,7 @@ http {
 
     # For security reasons
     server_tokens off;
+    ...
 }
 ```
 
@@ -193,7 +197,7 @@ Create config file for our app
 sudo vim /etc/nginx/sites-available/citizen-analyzer
 ```
 
-Configuration:
+Add config:
 ```
 server {
     listen 80;
@@ -207,21 +211,16 @@ server {
 }
 ```
 
-Enable the server configuration
 ```
+# Enable the server configuration
 sudo ln -s /etc/nginx/sites-available/citizen-analyzer /etc/nginx/sites-enabled
-```
 
-Check configuration
-```
+# Check configuration
 sudo service nginx configtest
-```
 
-Restart NGINX
-```
+# Restart NGINX
 sudo service nginx restart
 ```
-
 
 ##### Configure Supervisor 
 
