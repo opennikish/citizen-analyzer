@@ -1,5 +1,5 @@
 from psycopg2.extras import RealDictCursor, execute_values
-
+from flask import g
 from app import db
 
 CREATE_IMPORT_TABLE_SQL = '''CREATE TABLE import_{id}
@@ -67,54 +67,54 @@ FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_NAME = '{}';
 '''
 
-def _generate_import_id(db_conn):
+
+def _generate_import_id():
     # @todo: Check for exception: sql error, config error
     sql_generate_import_id = "SELECT nextval('import_prefix_seq')"
 
-    with db_conn.cursor(cursor_factory=RealDictCursor) as cur:
+    with g.db_conn.cursor(cursor_factory=RealDictCursor) as cur:
         cur.execute(sql_generate_import_id)
         res = cur.fetchone()
         return res['nextval']
 
 
-def _create_import_table(db_conn, import_id):
-    with db_conn.cursor() as cur:
+def _create_import_table(import_id):
+    with g.db_conn.cursor() as cur:
         cur.execute(CREATE_IMPORT_TABLE_SQL.format(id=import_id))
 
 
-def _create_relatives_table(db_conn, import_id):
-    with db_conn.cursor() as cur:
+def _create_relatives_table(import_id):
+    with g.db_conn.cursor() as cur:
         cur.execute(CREATE_RELATIVES_TABLE_SQL.format(id=import_id))
 
 
-def _bulk_upload_citizens(db_conn, citizens, bulk_size, import_id):
-    _create_import_table(db_conn, import_id)
+def _bulk_upload_citizens(citizens, bulk_size, import_id):
+    _create_import_table(import_id)
     table_name = "import_{}".format(import_id)
-    with db_conn.cursor() as cursor:
+    with g.db_conn.cursor() as cursor:
         execute_values(cursor, INSERT_CITIZENS_SQL.format(table_name), citizens,
                        template=INSERT_CITIZENS_MAPPER_TEMPLATE, page_size=bulk_size)
 
 
-def _bulk_upload_relatives(db_conn, citizens, bulk_size, import_id):
-    _create_relatives_table(db_conn, import_id)
+def _bulk_upload_relatives(citizens, bulk_size, import_id):
+    _create_relatives_table(import_id)
 
     to_upload = [[citizen['citizen_id'], rel_citizen_id] for citizen in citizens for rel_citizen_id in
                  citizen['relatives']]
 
-    with db_conn.cursor() as cursor:
+    with g.db_conn.cursor() as cursor:
         execute_values(cursor, INSERT_RELATIVES_SQL.format(import_id), to_upload,
                        template=None, page_size=bulk_size)
 
 
 def bulk_upload_citizens(citizens, citizens_bulk_size, relatives_bulk_size):
-    db_conn = db.pool.getconn()
+    g.db_conn = db.pool.getconn()
 
-    import_id = _generate_import_id(db_conn)
-    _bulk_upload_citizens(db_conn, citizens, citizens_bulk_size, import_id)
-    _bulk_upload_relatives(db_conn, citizens, relatives_bulk_size, import_id)
+    import_id = _generate_import_id()
+    _bulk_upload_citizens(citizens, citizens_bulk_size, import_id)
+    _bulk_upload_relatives(citizens, relatives_bulk_size, import_id)
 
-    db_conn.commit()
-    db.pool.putconn(db_conn)
+    g.db_conn.commit()
 
     return import_id
 
@@ -125,77 +125,57 @@ def has_not_existing_citizens(citizen_ids, import_id, citizen_id):
     sql = "select array_agg(citizen_id) @> '{" + \
           citizen_ids_params + \
           "}' as bool from import_" + str(import_id) + ";"
-    db_conn = db.pool.getconn()
 
-    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+    with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(sql)
         res = cursor.fetchone()
         print(res)
-
-    db.pool.putconn(db_conn)
 
     return not res['bool']
 
 
 def get_citizen_relatives(import_id, citizen_id):
-    db_conn = db.pool.getconn()
-    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+    with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(GET_RELATIVE_IDS.format(import_id=import_id, citizen_id=citizen_id))
         relative_ids = cursor.fetchall()
-
-    db_conn.commit()
-    db.pool.putconn(db_conn)
 
     return {value['relative_citizen_id'] for value in relative_ids}
 
 
 def delete_citizen_relatives(import_id, citizen_id, to_delete_rel_ids):
-    db_conn = db.pool.getconn()
-    with db_conn.cursor() as cursor:
+    with g.db_conn.cursor() as cursor:
         cursor.execute(DELETE_RELATIVE_IDS.format(import_id=import_id, citizen_id=citizen_id),
                        tuple([to_delete_rel_ids, to_delete_rel_ids]))
 
-    db_conn.commit()
-    db.pool.putconn(db_conn)
+    g.db_conn.commit()
 
 
 def add_citizen_relatives(import_id, citizen_id, new_rels):
-    db_conn = db.pool.getconn()
-    with db_conn.cursor() as cursor:
+    with g.db_conn.cursor() as cursor:
         execute_values(cursor, INSERT_RELATIVES_SQL.format(import_id), new_rels, template=None, page_size=1000)
 
-    db_conn.commit()
-    db.pool.putconn(db_conn)
+    g.db_conn.commit()
 
 
 def get_citizen(import_id, citizen_id):
-    db_conn = db.pool.getconn()
-    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+    with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(GET_CITIZEN_SQL.format(import_id=import_id, citizen_id=citizen_id))
         citizen = cursor.fetchone()
-
-    db.pool.putconn(db_conn)
 
     return citizen
 
 
 def get_citizens(import_id):
-    db_conn = db.pool.getconn()
-    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+    with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(GET_CITIZENS_SQL.format(import_id=import_id))
         citizens = cursor.fetchall()
-
-    db.pool.putconn(db_conn)
 
     return citizens
 
 
 def is_table_exists(import_table):
-    db_conn = db.pool.getconn()
-    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+    with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(IS_TABLE_EXISTS.format(import_table))
-        res = citizens = cursor.fetchall()
-
-    db.pool.putconn(db_conn)
+        res = cursor.fetchall()
 
     return len(res) > 0

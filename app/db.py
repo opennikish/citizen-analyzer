@@ -1,8 +1,8 @@
 import sys
 import psycopg2
-from psycopg2 import pool
 import atexit
 import click
+from psycopg2 import pool
 from psycopg2.extras import RealDictCursor
 
 this = sys.modules[__name__]

@@ -1,5 +1,5 @@
 from flask import Flask, jsonify
-from app import db, imports
+from app import db, imports, middleware
 
 
 def create_app(test_config=None):
@@ -10,6 +10,7 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     db.init_app(app)
+    middleware.init_app(app)
     imports.init_app(app)
 
     @app.errorhandler(400)

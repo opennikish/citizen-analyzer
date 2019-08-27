@@ -21,6 +21,8 @@ def update_citizen(citizen, import_id, citizen_id):
     if 'relatives' in citizen and repository.has_not_existing_citizens(citizen['relatives'], import_id, citizen_id):
         abort(400, "Non existing citizen IDs")
 
+    # @todo: Get citizen update it
+
     current_rel_ids = repository.get_citizen_relatives(import_id, citizen_id)
 
     new_rel_ids = set(citizen['relatives'])
