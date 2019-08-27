@@ -15,6 +15,7 @@ def import_citizens(citizens):
 
 
 def update_citizen(citizen, import_id, citizen_id):
+    verify_table_exists("import_{}".format(import_id))
     validate_citizen(citizen)
 
     if 'relatives' in citizen and repository.has_not_existing_citizens(citizen['relatives'], import_id, citizen_id):
@@ -42,4 +43,11 @@ def update_citizen(citizen, import_id, citizen_id):
 
 
 def get_citizens(import_id):
+    verify_table_exists("import_{}".format(import_id))
+
     return repository.get_citizens(import_id)
+
+
+def verify_table_exists(table_name):
+    if not repository.is_table_exists(table_name):
+        abort(404, 'Resource not found')

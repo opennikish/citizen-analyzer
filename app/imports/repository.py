@@ -61,6 +61,11 @@ GET_CITIZEN_SQL = '''SELECT citizen_id, town, street, building, apartment, name,
     WHERE i.citizen_id = {citizen_id}
     '''
 
+IS_TABLE_EXISTS = '''
+SELECT table_name
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_NAME = '{}';
+'''
 
 def _generate_import_id(db_conn):
     # @todo: Check for exception: sql error, config error
@@ -183,3 +188,14 @@ def get_citizens(import_id):
     db.pool.putconn(db_conn)
 
     return citizens
+
+
+def is_table_exists(import_table):
+    db_conn = db.pool.getconn()
+    with db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute(IS_TABLE_EXISTS.format(import_table))
+        res = citizens = cursor.fetchall()
+
+    db.pool.putconn(db_conn)
+
+    return len(res) > 0
