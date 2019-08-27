@@ -16,4 +16,8 @@ def create_app(test_config=None):
     def bad_request(error):
         return jsonify({'error': error.description}), 400
 
+    @app.errorhandler(404)
+    def bad_request(error):
+        return jsonify({'error': error.description}), 404
+
     return app
