@@ -6,9 +6,6 @@ from psycopg2.extras import RealDictCursor
 from app import db
 
 
-# @todo: Move helpers to separate module
-# @todo: !! Check missed fields
-
 def _make_valid_json_strings():
     _valid_json_strings = [
         '{"citizens": []}',
