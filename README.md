@@ -1,14 +1,14 @@
 # citizen-analyzer
 Test task for Yandex Backend School
 
-#### Built With
+### Built With
 - Python 3.7.0 (Programming language)
 - Flask 1.1 (Python micro framework)
 - PostgreSQL 10.4 (Database)
 - NGINX (web server)
 - uSWGI (app server, is the piece that translates requests from a conventional web server into a format that the application can process)
 
-#### Development
+### Development
 
 Verify that you have Python 3.7` and Postgres installed:
 
@@ -70,11 +70,11 @@ In the case of adding new dependency don't forget update `requirements.txt`:
 pip freeze > requirements.txt
 ```
 
-#### Deployment
+### Deployment
 
 > Assuming that you have Ubuntu server 
 
-##### Install required tools
+#### Install required tools
 ```
 sudo apt-get update
 sudo apt-get install python3-dev python3-pip python3-venv nginx git postgresql postgresql-contrib libpq-dev supervisor
@@ -88,7 +88,7 @@ pip3 install --upgrade pip
 pip3 install virtualenv
 ```
 
-##### Prepare database
+#### Prepare database
 
 > Assuming you will use `citizen-analyzer` as DB name, `ya_user` as user (role) and  password as `ya_pass` 
 
@@ -149,7 +149,7 @@ pip install -r requirements.txt
 flask init-db
 ```
 
-##### Configure NGINX
+#### Configure NGINX
 
 > Trick: Inside nginx config directories you can make `git init` to save previous config version and do not create backup files
 
@@ -222,7 +222,7 @@ sudo service nginx configtest
 sudo service nginx restart
 ```
 
-##### Configure Supervisor 
+#### Configure Supervisor 
 
 Supervisor it's convenient tool for starting apps automatically after system reboot or backend crash 
 
