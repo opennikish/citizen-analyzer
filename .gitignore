@@ -7,3 +7,5 @@ venv/
 
 uwsgi.log
 *.sock
+
+/logs
