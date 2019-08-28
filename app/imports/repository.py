@@ -50,21 +50,32 @@ OR (citizen_id IN %s AND relative_citizen_id={citizen_id});
 ADD_RELATIVES_SQL = '''INSERT INTO relatives_{import_id} VALUES %s
 '''
 
-GET_CITIZENS_SQL = '''SELECT citizen_id, town, street, building, apartment, name, birth_date, gender,
-    array(select relative_citizen_id from relatives_{import_id} as r where r.citizen_id = i.citizen_id) as relatives 
-    FROM import_{import_id} as i;
+GET_CITIZEN_SQL = '''SELECT * 
+    FROM import_{import_id} as i
+    WHERE i.citizen_id = {citizen_id}
     '''
 
-GET_CITIZEN_SQL = '''SELECT citizen_id, town, street, building, apartment, name, birth_date, gender,
+GET_CITIZEN_SQL_WITH_RELATIVES = '''SELECT citizen_id, town, street, building, apartment, name, birth_date, gender,
     array(select relative_citizen_id from relatives_{import_id} as r where r.citizen_id = i.citizen_id) as relatives 
     FROM import_{import_id} as i
     WHERE i.citizen_id = {citizen_id}
+    '''
+
+GET_CITIZENS_SQL_WITH_RELATIVES = '''SELECT citizen_id, town, street, building, apartment, name, birth_date, gender,
+    array(select relative_citizen_id from relatives_{import_id} as r where r.citizen_id = i.citizen_id) as relatives 
+    FROM import_{import_id} as i;
     '''
 
 IS_TABLE_EXISTS = '''
 SELECT table_name
 FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_NAME = '{}';
+'''
+
+UPDATE_CITIZEN_SQL = '''
+UPDATE import_{import_id}
+SET {updated_params_string}
+WHERE citizen_id = {citizen_id} 
 '''
 
 
@@ -157,9 +168,11 @@ def add_citizen_relatives(import_id, citizen_id, new_rels):
     g.db_conn.commit()
 
 
-def get_citizen(import_id, citizen_id):
+def get_citizen(import_id, citizen_id, with_relatives=False):
+    sql = GET_CITIZEN_SQL_WITH_RELATIVES if with_relatives else GET_CITIZEN_SQL
+
     with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
-        cursor.execute(GET_CITIZEN_SQL.format(import_id=import_id, citizen_id=citizen_id))
+        cursor.execute(sql.format(import_id=import_id, citizen_id=citizen_id))
         citizen = cursor.fetchone()
 
     return citizen
@@ -167,7 +180,7 @@ def get_citizen(import_id, citizen_id):
 
 def get_citizens(import_id):
     with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
-        cursor.execute(GET_CITIZENS_SQL.format(import_id=import_id))
+        cursor.execute(GET_CITIZENS_SQL_WITH_RELATIVES.format(import_id=import_id))
         citizens = cursor.fetchall()
 
     return citizens
@@ -179,3 +192,15 @@ def is_table_exists(import_table):
         res = cursor.fetchall()
 
     return len(res) > 0
+
+
+def update_citizen(import_id, citizen_id, new_field_values):
+    updated_params_string = ', '.join("{}='{}'".format(k, v) for k, v in new_field_values.items())
+
+    sql = UPDATE_CITIZEN_SQL.format(import_id=import_id, citizen_id=citizen_id,
+                                    updated_params_string=updated_params_string)
+
+    with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute(sql)
+
+    g.db_conn.commit()

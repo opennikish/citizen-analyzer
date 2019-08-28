@@ -14,34 +14,48 @@ def import_citizens(citizens):
     return repository.bulk_upload_citizens(citizens, bulk_citizen_count, bulk_relatives_count)
 
 
-def update_citizen(citizen, import_id, citizen_id):
+def update_citizen(new_citizen, import_id, citizen_id):
     verify_table_exists("import_{}".format(import_id))
-    validate_citizen(citizen)
+    validate_citizen(new_citizen)
 
-    if 'relatives' in citizen and repository.has_not_existing_citizens(citizen['relatives'], import_id, citizen_id):
+    if 'relatives' in new_citizen and \
+            repository.has_not_existing_citizens(new_citizen['relatives'], import_id, citizen_id):
         abort(400, "Non existing citizen IDs")
 
-    # @todo: Get citizen update it
+    current_relative_ids = repository.get_citizen_relatives(import_id, citizen_id)
+    new_relative_ids = set(new_citizen['relatives'])
 
-    current_rel_ids = repository.get_citizen_relatives(import_id, citizen_id)
+    new_citizen_without_relatives = {k: new_citizen[k] for k in new_citizen if k != 'relatives'}
+    citizen = repository.get_citizen(import_id, citizen_id)
+    citizen_without_id = {k: citizen[k] for k in citizen if k != 'citizen_id'}
 
-    new_rel_ids = set(citizen['relatives'])
+    is_citizen_dirty = False
 
-    if current_rel_ids == new_rel_ids:
-        return repository.get_citizen(import_id, citizen_id)
+    if citizen_without_id != new_citizen_without_relatives:
+        is_citizen_dirty = True
+        _update_citizen(import_id, citizen, new_citizen_without_relatives)
 
+    if current_relative_ids != new_relative_ids:
+        is_citizen_dirty = True
+        _update_relatives(import_id, citizen_id, current_relative_ids, new_relative_ids)
+
+    return repository.get_citizen(import_id, citizen_id, True) if is_citizen_dirty else new_citizen
+
+
+def _update_citizen(import_id, citizen, new_citizen):
+    new_field_values = {k: v for k, v in new_citizen.items() if new_citizen[k] != citizen[k] and k != 'citizen_id'}
+    repository.update_citizen(import_id, citizen['citizen_id'], new_field_values)
+
+
+def _update_relatives(import_id, citizen_id, current_rel_ids, new_rel_ids):
     to_add_rel_ids = new_rel_ids - current_rel_ids
     to_delete_rel_ids = current_rel_ids - new_rel_ids
-
     if to_delete_rel_ids:
         repository.delete_citizen_relatives(import_id, citizen_id, tuple(to_delete_rel_ids))
-
     if to_add_rel_ids:
         new_rels = [(citizen_id, rel_id) for rel_id in to_add_rel_ids]
         new_rels.extend([(rel_id, citizen_id) for rel_id in to_add_rel_ids])
         repository.add_citizen_relatives(import_id, citizen_id, tuple(new_rels))
-
-    return repository.get_citizen(import_id, citizen_id)
 
 
 def get_citizens(import_id):

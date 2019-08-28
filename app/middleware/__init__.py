@@ -8,7 +8,12 @@ def init_app(app):
         g.db_conn = db.pool.getconn()
 
     @app.after_request
-    def after_request(response):
-        # if g.db_conn:
-        db.pool.putconn(g.db_conn)
+    def after(response):
+        # Fix for cyrillic (and other) characters
+        response.headers.set('Content-Type', 'application/json; charset=utf-8')
+
         return response
+
+    @app.teardown_request
+    def after_request(v):
+        db.pool.putconn(g.db_conn)
