@@ -1,20 +1,16 @@
 import json
-from . import utils
 import pytest
-
-
-# @todo: Tests for updating citizen:
-# 1. Call import, save import_id to variable
-# 2. Call citizen update (failed/success cases)
+from . import utils
+from app import db
 
 # If rows more then 1 - invalid relatives found
-# SELECT * FROM relatives_9 as r
-#     WHERE r.relative_citizen_id NOT IN (
-#         SELECT sub.citizen_id FROM relatives_9 as sub
-#         WHERE sub.citizen_id = r.relative_citizen_id
-#         AND sub.relative_citizen_id = r.citizen_id
-#     )
-# limit 1;
+ENSURE_RELATIVES_SQL = '''SELECT * FROM relatives_{import_id} as r
+    WHERE r.relative_citizen_id NOT IN (
+        SELECT sub.citizen_id FROM relatives_{import_id} as sub
+        WHERE sub.citizen_id = r.relative_citizen_id
+        AND sub.relative_citizen_id = r.citizen_id
+    )
+limit 1;'''
 
 
 def import_citizens(client):
@@ -50,3 +46,8 @@ def test_valid_update(client, valid_citizen):
 
     valid_citizen_json['data']['citizen_id'] = citizen_id
     assert len({k: v for k, v in response_json['data'].items() if v != valid_citizen_json['data'][k]}) == 0
+
+    db_conn = db.pool.getconn()
+    with db_conn.cursor() as cursor:
+        cursor.execute(ENSURE_RELATIVES_SQL.format(import_id=import_id))
+        assert cursor.rowcount == 0
