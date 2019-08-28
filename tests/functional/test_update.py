@@ -26,7 +26,12 @@ def import_citizens(client):
     return response_json['data']['import_id']
 
 
-valid_citizens = utils.read_files(['tests/functional/data/update/valid_citizen_not_changed.json'])
+valid_citizens = utils.read_files([
+    'tests/functional/data/update/valid_citizen_not_changed.json',
+    'tests/functional/data/update/valid_citizen_main_fields_changed.json',
+    'tests/functional/data/update/valid_citizen_relatives_changed.json',
+    'tests/functional/data/update/valid_citizen_all_changed.json',
+])
 
 
 @pytest.mark.parametrize("valid_citizen", valid_citizens)

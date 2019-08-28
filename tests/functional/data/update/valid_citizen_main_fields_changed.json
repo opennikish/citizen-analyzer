@@ -1,0 +1,13 @@
+{
+	"data": {
+      "citizen_id": 1,
+      "town": "Москва",
+      "street": "Льва Толстого",
+      "building": "16к7стр6",
+      "apartment": 9,
+      "name": "Вася Пупкин Пупкинович",
+      "birth_date": "01.04.1991",
+      "gender": "male",
+      "relatives": [2, 3, 4]
+    }
+}

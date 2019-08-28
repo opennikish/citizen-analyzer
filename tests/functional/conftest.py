@@ -6,8 +6,6 @@ from app import create_app
 from app import db
 
 load_dotenv()
-
-# @todo: Move to config
 os.environ["FLASK_RUN_PORT"] = '8001'
 
 
@@ -15,15 +13,17 @@ os.environ["FLASK_RUN_PORT"] = '8001'
 def app():
     app = create_app({"TESTING": True, "DB_NAME": os.getenv('FLASK_TEST_DB_NAME')})
 
-    ctx = app.app_context()
-    ctx.push()
+    print('before')
+    # ctx = app.app_context()
+    # ctx.push()
 
     with app.app_context():
         db.init_db()
 
     yield app
 
-    ctx.pop()
+    # ctx.pop()
+    print('after')
 
 
 @pytest.fixture
