@@ -1,4 +1,6 @@
 import json
+from . import utils
+import pytest
 
 
 # @todo: Tests for updating citizen:
@@ -16,7 +18,7 @@ import json
 
 
 def import_citizens(client):
-    contents = _read_files(['tests/functional/data/import/valid_import.json'])
+    contents = utils.read_files(['tests/functional/data/update/import_citizens.json'])
     citizens_json = json.loads(contents[0])
     response = client.post("/imports", json=citizens_json)
     response_json = json.loads(response.get_data(as_text=True))
@@ -24,14 +26,22 @@ def import_citizens(client):
     return response_json['data']['import_id']
 
 
-def test_valid_update(client):
+valid_citizens = utils.read_files(['tests/functional/data/update/valid_citizen_not_changed.json'])
+
+
+@pytest.mark.parametrize("valid_citizen", valid_citizens)
+def test_valid_update(client, valid_citizen):
+    valid_citizen_json = json.loads(valid_citizen)
     import_id = import_citizens(client)
 
+    citizen_id = valid_citizen_json['data'].pop('citizen_id')
 
-def _read_files(file_paths):
-    contents = []
+    url = '/imports/{}/citizens/{}'.format(import_id, citizen_id)
+    response = client.patch(url, json=valid_citizen_json)
 
-    for path in file_paths:
-        with open(path, 'r') as f:
-            contents.append(f.read())
-    return contents
+    response_json = json.loads(response.get_data(as_text=True))
+
+    assert 'data' in response_json
+
+    valid_citizen_json['data']['citizen_id'] = citizen_id
+    assert len({k: v for k, v in response_json['data'].items() if v != valid_citizen_json['data'][k]}) == 0

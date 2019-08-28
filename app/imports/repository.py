@@ -140,7 +140,6 @@ def has_not_existing_citizens(citizen_ids, import_id, citizen_id):
     with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(sql)
         res = cursor.fetchone()
-        print(res)
 
     return not res['bool']
 

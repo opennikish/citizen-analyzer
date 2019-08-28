@@ -2,6 +2,7 @@ import json
 
 import pytest
 from psycopg2.extras import RealDictCursor
+from . import utils
 
 from app import db
 
@@ -11,7 +12,7 @@ def _make_valid_json_strings():
         '{"citizens": []}',
     ]
 
-    _valid_json_strings.extend(_read_files([
+    _valid_json_strings.extend(utils.read_files([
         'tests/functional/data/import/valid_import.json',
         'tests/functional/data/import/valid_import2.json'
     ]))
@@ -29,7 +30,7 @@ def _make_corrupted_json_strings():
         '{"citizens": []'  # No closing bracket
     ]
 
-    _corrupted_json_strings.extend(_read_files([
+    _corrupted_json_strings.extend(utils.read_files([
         'tests/functional/data/import/import_corrupted_json_lost_bracket.json',
         'tests/functional/data/import/import_corrupted_json_truncated.json'
     ]))
@@ -48,7 +49,7 @@ def _make_invalid_json_strings():
         '{"citizens": [{}, {}, {}]}',
     ]
 
-    _invalid_json_strings.extend(_read_files([
+    _invalid_json_strings.extend(utils.read_files([
         'tests/functional/data/import/invalid_import_missed_fields.json',
         'tests/functional/data/import/invalid_import_extra_fields.json',
         'tests/functional/data/import/import_invalid_relatives.json',
@@ -57,15 +58,6 @@ def _make_invalid_json_strings():
     ]))
 
     return _invalid_json_strings
-
-
-def _read_files(file_paths):
-    contents = []
-
-    for path in file_paths:
-        with open(path, 'r') as f:
-            contents.append(f.read())
-    return contents
 
 
 valid_json_strings = _make_valid_json_strings()

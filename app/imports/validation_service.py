@@ -82,14 +82,17 @@ def _validate_num(value):
     if value < 0:
         abort(400, "Invalid citizen")
 
+    # Corner case: max value for Postgres integer type
+    # if value > 2147483647:
+    #     abort(400, "Invalid citizen")
+
 
 def _validate_relatives_format(relatives):
     if type(relatives) is not list:
         abort(400, "Invalid JSON structure")
 
     for r_id in relatives:
-        if type(r_id) is not int:
-            abort(400, "Invalid JSON structure")
+        _validate_num(r_id)
 
 
 def _validate_date(date_):
