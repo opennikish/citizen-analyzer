@@ -53,6 +53,10 @@ def handle_citizen_update(import_id, citizen_id):
     if type(payload.get('data')) is not dict:
         abort(400, 'Invalid JSON structure')
 
+    # Corner-case for: {"data": {}}
+    if len(payload.get('data')) < 1:
+        abort(400, 'Invalid JSON structure')
+
     if payload.get('data').get('citizen_id'):
         abort(400, 'Invalid JSON structure')
 

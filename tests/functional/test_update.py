@@ -60,6 +60,7 @@ invalid_citizens = utils.read_files([
     'tests/functional/data/update/invalid_citizen_fields_only.json',
     'tests/functional/data/update/invalid_citizen_relatives_only.json',
     'tests/functional/data/update/invalid_citizen_contains_id.json',
+    'tests/functional/data/update/invalid_empty_data.json',
 ])
 
 
