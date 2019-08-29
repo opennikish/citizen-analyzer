@@ -22,22 +22,18 @@ def update_citizen(new_citizen, import_id, citizen_id):
     citizen = repository.get_citizen(import_id, citizen_id)
     citizen_without_id = {k: citizen[k] for k in citizen if k != 'citizen_id'}
 
-    is_citizen_dirty = False
-
     if _is_citizen_dirty(citizen_without_id, new_citizen_without_relatives):
-        is_citizen_dirty = True
         _update_citizen(import_id, citizen, new_citizen_without_relatives)
 
     if 'relatives' in new_citizen:
         if repository.has_not_existing_citizens(new_citizen['relatives'], import_id, citizen_id):
             abort(400, "Non existing citizen IDs")
         new_relative_ids = set(new_citizen['relatives'])
-        is_citizen_dirty = True
         current_relative_ids = repository.get_citizen_relatives(import_id, citizen_id)
         if current_relative_ids != new_relative_ids:
             _update_relatives(import_id, citizen_id, current_relative_ids, new_relative_ids)
 
-    return repository.get_citizen(import_id, citizen_id, True) if is_citizen_dirty else new_citizen
+    return repository.get_citizen(import_id, citizen_id, True)
 
 
 def _is_citizen_dirty(citizen_without_id, new_citizen_without_relatives):
