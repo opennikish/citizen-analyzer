@@ -13,7 +13,6 @@ os.environ["FLASK_RUN_PORT"] = '8001'
 def app():
     app = create_app({"TESTING": True, "DB_NAME": os.getenv('FLASK_TEST_DB_NAME')})
 
-    print('before')
     # ctx = app.app_context()
     # ctx.push()
 
@@ -23,7 +22,6 @@ def app():
     yield app
 
     # ctx.pop()
-    print('after')
 
 
 @pytest.fixture

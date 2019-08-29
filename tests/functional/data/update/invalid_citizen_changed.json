@@ -1,0 +1,12 @@
+{
+	"data": {
+      "town": "Санкт-Петербург",
+      "street": "Льва Толстого",
+      "building": "14к7стр5",
+      "apartment": 10,
+      "name": "INVALID gender and relatives",
+      "birth_date": "01.04.1991",
+      "gender": "male INVALID",
+      "relatives": [2, 3, 40, 50]
+    }
+}
