@@ -23,7 +23,7 @@ def import_citizens(client):
 
 valid_citizens = utils.read_files([
     'tests/functional/data/update/valid_citizen_original.json',
-    'tests/functional/data/update/valid_citizen_changed.json',            
+    'tests/functional/data/update/valid_citizen_changed.json',
     'tests/functional/data/update/valid_citizen_fields_changed.json',
     'tests/functional/data/update/valid_citizen_relatives_changed.json',
     'tests/functional/data/update/valid_citizen_missed_fields.json',
@@ -46,6 +46,12 @@ def test_valid_update(client, valid_citizen):
     response_json = json.loads(response.get_data(as_text=True))
 
     assert 'data' in response_json
+
+    expected_fields = {'citizen_id', 'town', 'street', 'building', 'apartment', 'name', 'birth_date', 'gender',
+                       'relatives'}
+
+    for k in response_json['data']:
+        assert k in expected_fields
 
     valid_citizen_json['data']['citizen_id'] = citizen_id
     assert len({k: v for k, v in response_json['data'].items() if
