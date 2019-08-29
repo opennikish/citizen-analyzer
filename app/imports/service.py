@@ -24,7 +24,7 @@ def update_citizen(new_citizen, import_id, citizen_id):
 
     is_citizen_dirty = False
 
-    if citizen_without_id != new_citizen_without_relatives:
+    if _is_citizen_dirty(citizen_without_id, new_citizen_without_relatives):
         is_citizen_dirty = True
         _update_citizen(import_id, citizen, new_citizen_without_relatives)
 
@@ -38,6 +38,14 @@ def update_citizen(new_citizen, import_id, citizen_id):
             _update_relatives(import_id, citizen_id, current_relative_ids, new_relative_ids)
 
     return repository.get_citizen(import_id, citizen_id, True) if is_citizen_dirty else new_citizen
+
+
+def _is_citizen_dirty(citizen_without_id, new_citizen_without_relatives):
+    changed_fields = {k: v for k, v in new_citizen_without_relatives.items()
+                      if new_citizen_without_relatives.get(k) and
+                      new_citizen_without_relatives[k] != citizen_without_id[k]}
+
+    return len(changed_fields) > 0
 
 
 def _update_citizen(import_id, citizen, new_citizen):
