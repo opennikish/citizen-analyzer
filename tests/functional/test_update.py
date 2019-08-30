@@ -12,15 +12,6 @@ ENSURE_RELATIVES_SQL = '''SELECT * FROM relatives_{import_id} as r
 limit 1;'''
 
 
-def import_citizens(client):
-    contents = utils.read_files(['tests/functional/data/update/import_citizens.json'])
-    citizens_json = json.loads(contents[0])
-    response = client.post("/imports", json=citizens_json)
-    response_json = json.loads(response.get_data(as_text=True))
-
-    return response_json['data']['import_id']
-
-
 valid_citizens = utils.read_files([
     'tests/functional/data/update/valid_citizen_original.json',
     'tests/functional/data/update/valid_citizen_changed.json',
@@ -34,7 +25,7 @@ valid_citizens = utils.read_files([
 @pytest.mark.parametrize("valid_citizen", valid_citizens)
 def test_valid_update(client, valid_citizen):
     valid_citizen_json = json.loads(valid_citizen)
-    import_id = import_citizens(client)
+    import_id = utils.import_citizens(client)
 
     citizen_id = 1
 
@@ -73,7 +64,7 @@ invalid_citizens = utils.read_files([
 @pytest.mark.parametrize("invalid_citizen", invalid_citizens)
 def test_invalid_update(client, invalid_citizen):
     invalid_citizen_json = json.loads(invalid_citizen)
-    import_id = import_citizens(client)
+    import_id = utils.import_citizens(client)
 
     citizen_id = 1
 
