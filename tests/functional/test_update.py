@@ -11,7 +11,6 @@ ENSURE_RELATIVES_SQL = '''SELECT * FROM relatives_{import_id} as r
     )
 limit 1;'''
 
-
 valid_citizens = utils.read_files([
     'tests/functional/data/update/valid_citizen_original.json',
     'tests/functional/data/update/valid_citizen_changed.json',
@@ -52,6 +51,17 @@ def test_valid_update(client, valid_citizen):
     _assert_relatives(import_id)
 
 
+_invalid_json_strings = [
+    '{}',
+    '[]',
+    '["data"]',
+    '{"foo": {}}',
+    '{"data": {}}',  # obj instead of arr
+    '{"data": [{}]}',
+    '{"data": [{}, {}, {}]}',
+    '{"data": [{}, {}, {}]}',
+]
+
 invalid_citizens = utils.read_files([
     'tests/functional/data/update/invalid_citizen_changed.json',
     'tests/functional/data/update/invalid_citizen_fields_only.json',
@@ -59,6 +69,8 @@ invalid_citizens = utils.read_files([
     'tests/functional/data/update/invalid_citizen_contains_id.json',
     'tests/functional/data/update/invalid_empty_data.json',
 ])
+
+invalid_citizens.extend(_invalid_json_strings)
 
 
 @pytest.mark.parametrize("invalid_citizen", invalid_citizens)

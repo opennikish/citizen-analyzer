@@ -25,17 +25,28 @@ def require_valid_json(api_handler):
     return check_json
 
 
+def require_valid_payload(field_name, field_type):
+    def decorator(api_handler):
+        @wraps(api_handler)
+        def check_payload(*args, **kwargs):
+            payload = g.payload
+            if type(payload) is not dict:
+                abort(400, 'Invalid JSON structure')
+
+            # Corner-case for: {"field_name": {}}
+            if type(payload.get(field_name)) is not field_type:
+                abort(400, 'Invalid JSON structure')
+
+            return api_handler(*args, **kwargs)
+        return check_payload
+    return decorator
+
+
 @bp.route("/imports", methods=('POST',))
 @require_valid_json
+@require_valid_payload('citizens', list)
 def handle_import():
     payload = g.payload
-
-    if 'citizens' not in payload:
-        abort(400, 'Invalid JSON structure')
-
-    # Corner-case for: {"citizens": {}}
-    if type(payload.get('citizens')) is not list:
-        abort(400, 'Invalid JSON structure')
 
     import_id = service.import_citizens(payload.get('citizens'))
 
@@ -44,14 +55,12 @@ def handle_import():
 
 @bp.route("/imports/<int:import_id>/citizens/<int:citizen_id>", methods=('PATCH',))
 @require_valid_json
+@require_valid_payload('data', dict)
 def handle_citizen_update(import_id, citizen_id):
-    if import_id <= 0 or citizen_id <= 0:
-        abort(400, 'Bad identifiers')
-
     payload = g.payload
 
-    if type(payload.get('data')) is not dict:
-        abort(400, 'Invalid JSON structure')
+    if import_id <= 0 or citizen_id <= 0:
+        abort(400, 'Bad identifiers')
 
     # Corner-case for: {"data": {}}
     if len(payload.get('data')) < 1:

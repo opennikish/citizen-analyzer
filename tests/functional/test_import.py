@@ -42,6 +42,7 @@ def _make_invalid_json_strings():
     _invalid_json_strings = [
         '{}',
         '[]',
+        '["citizens"]',
         '{"foo": {}}',
         '{"citizens": {}}',  # obj instead of arr
         '{"citizens": [{}]}',
