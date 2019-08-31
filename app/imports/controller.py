@@ -7,7 +7,7 @@ from functools import wraps
 bp = Blueprint("imports", __name__)
 
 
-def require_valid_json(api_handler):
+def validate_json(api_handler):
     @wraps(api_handler)
     def check_json(*args, **kwargs):
         # `force=True` -- Flask will try to parse request body to JSON if no 'Content-Type: application/json' header.
@@ -25,11 +25,12 @@ def require_valid_json(api_handler):
     return check_json
 
 
-def require_valid_payload(field_name, field_type):
+def validate_payload(field_name, field_type):
     def decorator(api_handler):
         @wraps(api_handler)
         def check_payload(*args, **kwargs):
             payload = g.payload
+
             if type(payload) is not dict:
                 abort(400, 'Invalid JSON structure')
 
@@ -43,8 +44,8 @@ def require_valid_payload(field_name, field_type):
 
 
 @bp.route("/imports", methods=('POST',))
-@require_valid_json
-@require_valid_payload('citizens', list)
+@validate_json
+@validate_payload('citizens', list)
 def handle_import():
     payload = g.payload
 
@@ -54,15 +55,14 @@ def handle_import():
 
 
 @bp.route("/imports/<int:import_id>/citizens/<int:citizen_id>", methods=('PATCH',))
-@require_valid_json
-@require_valid_payload('data', dict)
+@validate_json
+@validate_payload('data', dict)
 def handle_citizen_update(import_id, citizen_id):
     payload = g.payload
 
     if import_id <= 0 or citizen_id <= 0:
         abort(400, 'Bad identifiers')
 
-    # Corner-case for: {"data": {}}
     if len(payload.get('data')) < 1:
         abort(400, 'Invalid JSON structure')
 
