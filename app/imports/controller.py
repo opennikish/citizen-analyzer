@@ -1,7 +1,7 @@
-from flask import Blueprint, jsonify, request, g
+from flask import Blueprint, jsonify, g
 from werkzeug.exceptions import abort
 
-from app.web.decorators import validate_json
+from app.core.web.decorators import validate_json
 
 from . import service
 

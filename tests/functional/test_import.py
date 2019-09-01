@@ -4,7 +4,7 @@ import pytest
 from psycopg2.extras import RealDictCursor
 from . import utils
 
-from app import db
+from app.core import db
 
 
 def _make_valid_json_strings():

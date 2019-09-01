@@ -1,5 +1,5 @@
 from flask import Blueprint, g
-from app import db
+from .. import db
 
 bp = Blueprint('middleware', __name__)
 

@@ -1,7 +1,7 @@
 import json
 import pytest
 from . import utils
-from app import db
+from app.core import db
 
 ENSURE_RELATIVES_SQL = '''SELECT * FROM relatives_{import_id} as r
     WHERE r.relative_citizen_id NOT IN (

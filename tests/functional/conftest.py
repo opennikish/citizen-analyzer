@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 
 from app import create_app
-from app import db
+from app.core import db
 
 load_dotenv()
 os.environ["FLASK_RUN_PORT"] = '8001'
