@@ -1,6 +1,5 @@
 from psycopg2.extras import RealDictCursor, execute_values
 from flask import g
-from app import db
 
 CREATE_IMPORT_TABLE_SQL = '''CREATE TABLE import_{id}
 (
@@ -119,8 +118,6 @@ def _bulk_upload_relatives(citizens, bulk_size, import_id):
 
 
 def bulk_upload_citizens(citizens, citizens_bulk_size, relatives_bulk_size):
-    g.db_conn = db.pool.getconn()
-
     import_id = _generate_import_id()
     _bulk_upload_citizens(citizens, citizens_bulk_size, import_id)
     _bulk_upload_relatives(citizens, relatives_bulk_size, import_id)
