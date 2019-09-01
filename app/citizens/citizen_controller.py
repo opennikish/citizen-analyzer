@@ -2,20 +2,9 @@ from flask import Blueprint, jsonify, g
 from werkzeug.exceptions import abort
 
 from app.core.web.decorators import validate_json
+from . import citizen_service
 
-from . import service
-
-bp = Blueprint("imports", __name__)
-
-
-@bp.route("/imports", methods=('POST',))
-@validate_json('citizens', list)
-def handle_import():
-    payload = g.payload
-
-    import_id = service.import_citizens(payload.get('citizens'))
-
-    return jsonify({'data': {'import_id': import_id}}), 201
+bp = Blueprint("citizens", __name__)
 
 
 @bp.route("/imports/<int:import_id>/citizens/<int:citizen_id>", methods=('PATCH',))
@@ -32,7 +21,7 @@ def handle_citizen_update(import_id, citizen_id):
     if payload.get('data').get('citizen_id'):
         abort(400, 'Invalid JSON structure')
 
-    _citizen = service.update_citizen(payload['data'], import_id, citizen_id)
+    _citizen = citizen_service.update_citizen(payload['data'], import_id, citizen_id)
 
     return jsonify({'data': _citizen}), 200
 
@@ -42,6 +31,6 @@ def handle_get_citizens(import_id):
     if import_id <= 0:
         abort(400, 'Bad identifier')
 
-    citizens = service.get_citizens(import_id)
+    citizens = citizen_service.get_citizens(import_id)
 
     return jsonify({'data': citizens}), 200

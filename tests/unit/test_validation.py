@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta
-from werkzeug.exceptions import HTTPException, BadRequest
-from app.imports.validation_service import validate_citizens, validate_citizen
+from werkzeug.exceptions import BadRequest
+from app.common.validation_service import validate_citizens, validate_citizen
 
 
 class ValidationTestCase(unittest.TestCase):

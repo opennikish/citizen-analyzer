@@ -1,6 +1,6 @@
 from flask import Flask
 
-from app import core, imports
+from app import core, imports, citizens
 
 
 def create_app(test_config=None):
@@ -12,5 +12,6 @@ def create_app(test_config=None):
 
     core.init_app(app)
     imports.init_app(app)
+    citizens.init_app(app)
 
     return app
