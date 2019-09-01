@@ -1,35 +1,40 @@
+from functools import wraps
 from flask import Blueprint, jsonify, request, g
 from werkzeug.exceptions import abort
 
 from . import service
-from functools import wraps
 
 bp = Blueprint("imports", __name__)
 
 
-def validate_json(api_handler):
-    @wraps(api_handler)
-    def check_json(*args, **kwargs):
-        # `force=True` -- Flask will try to parse request body to JSON if no 'Content-Type: application/json' header.
-        # In that case it's raises Bad Request for corrupted json, for example: { "foo": "bar }
-        payload = request.get_json(force=True, cache=False)
-
-        # Corner-Case: Flask's json module not raises the error for string like this: "{[]}" and returns it like a str
-        if type(payload) == str:
-            abort(400, 'Invalid JSON structure')
-
-        g.payload = payload
-
-        return api_handler(*args, **kwargs)
-
-    return check_json
+class DecoratorError(RuntimeError):
+    pass
 
 
-def validate_payload(field_name, field_type):
+def validate_json(field_name, field_type):
+    """Validate that JSON from HTTP request body is not corrupted and contains the path like `{field_name: obj}`
+    where `type(obj)` is `field_type`
+
+    Not suitable for GET HTTP requests.
+
+    :param field_name: the key name of the JSON.
+    :param field_type: the key type of the JSON.
+    :raises: :class:`DecoratorError` if it was applied to `GET` HTTP request handler
+    """
+
     def decorator(api_handler):
         @wraps(api_handler)
         def check_payload(*args, **kwargs):
-            payload = g.payload
+            if request.method == 'GET':
+                raise DecoratorError('@validate_payload not suitable for GET requests')
+
+            # `force=True` - Flask will try to parse request body to JSON if no 'Content-Type: application/json' header.
+            # In that case it's raises Bad Request for corrupted json, for example: { "foo": "bar }
+            payload = request.get_json(force=True)
+
+            # Corner-Case: Flask's json module not raises the error for string like this: "{[]}" and returns it like a str
+            if type(payload) == str:
+                abort(400, 'Invalid JSON structure')
 
             if type(payload) is not dict:
                 abort(400, 'Invalid JSON structure')
@@ -38,14 +43,17 @@ def validate_payload(field_name, field_type):
             if type(payload.get(field_name)) is not field_type:
                 abort(400, 'Invalid JSON structure')
 
+            g.payload = payload
+
             return api_handler(*args, **kwargs)
+
         return check_payload
+
     return decorator
 
 
 @bp.route("/imports", methods=('POST',))
-@validate_json
-@validate_payload('citizens', list)
+@validate_json('citizens', list)
 def handle_import():
     payload = g.payload
 
@@ -55,8 +63,7 @@ def handle_import():
 
 
 @bp.route("/imports/<int:import_id>/citizens/<int:citizen_id>", methods=('PATCH',))
-@validate_json
-@validate_payload('data', dict)
+@validate_json('data', dict)
 def handle_citizen_update(import_id, citizen_id):
     payload = g.payload
 
