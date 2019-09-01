@@ -8,8 +8,12 @@ def update_citizen(new_citizen, import_id, citizen_id):
     verify_table_exists("import_{}".format(import_id))
     validate_citizen(new_citizen)
 
-    new_citizen_without_relatives = {k: new_citizen[k] for k in new_citizen if k != 'relatives'}
     citizen = citizen_repository.get_citizen(import_id, citizen_id)
+    if not citizen:
+        abort(404, "Citizen not found")
+
+    new_citizen_without_relatives = {k: new_citizen[k] for k in new_citizen if k != 'relatives'}
+
     citizen_without_id = {k: citizen[k] for k in citizen if k != 'citizen_id'}
 
     if _is_citizen_dirty(citizen_without_id, new_citizen_without_relatives):

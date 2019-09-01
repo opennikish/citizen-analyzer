@@ -87,6 +87,19 @@ def test_invalid_update(client, invalid_citizen):
     _assert_relatives(import_id)
 
 
+def test_not_found(client):
+    import_id = utils.import_citizens(client)
+    citizen_str = utils.read_files(['tests/functional/data/update/valid_citizen_original.json'])[0]
+    citizen = json.loads(citizen_str)
+    citizen_id = 1404  # Non existing
+    citizen['citizen_id'] = citizen_id
+
+    url = '/imports/{}/citizens/{}'.format(import_id, citizen_id)
+    response = client.patch(url, json=citizen)
+
+    assert response.status_code == 404
+
+
 def _assert_relatives(import_id):
     db_conn = db.pool.getconn()
     with db_conn.cursor() as cursor:
