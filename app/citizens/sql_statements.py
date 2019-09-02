@@ -5,8 +5,6 @@ DELETE_RELATIVE_IDS = '''DELETE FROM relatives_{import_id}
 WHERE (citizen_id = {citizen_id} AND relative_citizen_id IN %s )
 OR (citizen_id IN %s AND relative_citizen_id={citizen_id});'''
 
-ADD_RELATIVES_SQL = '''INSERT INTO relatives_{import_id} VALUES %s;'''
-
 GET_CITIZEN_SQL = '''SELECT * 
     FROM import_{import_id} as i
     WHERE i.citizen_id = {citizen_id};'''
