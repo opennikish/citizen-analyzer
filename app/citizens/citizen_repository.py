@@ -9,7 +9,8 @@ from .sql_statements import GET_RELATIVE_IDS, DELETE_RELATIVE_IDS, GET_CITIZEN_S
 
 def has_not_existing_citizens(citizen_ids, import_id, citizen_id):
     citizen_ids_params = ",".join(map(str, citizen_ids))
-    # sql = "select array_agg(citizen_id) @> '{%s}' from relatives;"
+
+    # example: select array_agg(citizen_id) @> '{1, 2, 3}' from relatives_{id};"
     sql = "select array_agg(citizen_id) @> '{" + \
           citizen_ids_params + \
           "}' as bool from import_" + str(import_id) + ";"

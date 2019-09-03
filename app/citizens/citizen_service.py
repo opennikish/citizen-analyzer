@@ -20,14 +20,18 @@ def update_citizen(new_citizen, import_id, citizen_id):
         _update_citizen(import_id, citizen, new_citizen_without_relatives)
 
     if 'relatives' in new_citizen:
-        if citizen_repository.has_not_existing_citizens(new_citizen['relatives'], import_id, citizen_id):
-            abort(400, "Non existing citizen IDs")
-        new_relative_ids = set(new_citizen['relatives'])
-        current_relative_ids = citizen_repository.get_citizen_relatives(import_id, citizen_id)
-        if current_relative_ids != new_relative_ids:
-            _update_relatives(import_id, citizen_id, current_relative_ids, new_relative_ids)
+        update_relatives(new_citizen, import_id, citizen_id)
 
     return citizen_repository.get_citizen(import_id, citizen_id, True)
+
+
+def update_relatives(new_citizen, import_id, citizen_id):
+    if citizen_repository.has_not_existing_citizens(new_citizen['relatives'], import_id, citizen_id):
+        abort(400, "Non existing citizen IDs")
+    new_relative_ids = set(new_citizen['relatives'])
+    current_relative_ids = citizen_repository.get_citizen_relatives(import_id, citizen_id)
+    if current_relative_ids != new_relative_ids:
+        _update_relatives(import_id, citizen_id, current_relative_ids, new_relative_ids)
 
 
 def _is_citizen_dirty(citizen_without_id, new_citizen_without_relatives):
