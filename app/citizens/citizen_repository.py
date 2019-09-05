@@ -3,8 +3,9 @@ from flask import g
 
 from app.common.sql_statements import INSERT_RELATIVES_SQL
 
+from ..common.sql_statements import IS_TABLE_EXISTS
 from .sql_statements import GET_RELATIVE_IDS, DELETE_RELATIVE_IDS, GET_CITIZEN_SQL, \
-    GET_CITIZEN_SQL_WITH_RELATIVES, GET_CITIZENS_SQL_WITH_RELATIVES, IS_TABLE_EXISTS, UPDATE_CITIZEN_SQL
+    GET_CITIZEN_SQL_WITH_RELATIVES, GET_CITIZENS_SQL_WITH_RELATIVES, UPDATE_CITIZEN_SQL
 
 
 def has_not_existing_citizens(citizen_ids, import_id, citizen_id):

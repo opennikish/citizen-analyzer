@@ -1,5 +1,6 @@
 from werkzeug.exceptions import abort
 
+from ..common.base_service import verify_table_exists
 from . import citizen_repository
 from app.common.validation_service import validate_citizen
 
@@ -62,8 +63,3 @@ def get_citizens(import_id):
     verify_table_exists("import_{}".format(import_id))
 
     return citizen_repository.get_citizens(import_id)
-
-
-def verify_table_exists(table_name):
-    if not citizen_repository.is_table_exists(table_name):
-        abort(404, 'Resource not found')
