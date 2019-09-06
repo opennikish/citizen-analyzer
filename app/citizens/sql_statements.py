@@ -1,6 +1,3 @@
-GET_RELATIVE_IDS = '''SELECT relative_citizen_id FROM relatives_{import_id}
-    WHERE citizen_id = {citizen_id};'''
-
 DELETE_RELATIVE_IDS = '''DELETE FROM relatives_{import_id}
 WHERE (citizen_id = {citizen_id} AND relative_citizen_id IN %s )
 OR (citizen_id IN %s AND relative_citizen_id={citizen_id});'''

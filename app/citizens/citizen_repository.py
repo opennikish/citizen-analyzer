@@ -2,7 +2,7 @@ from flask import g
 from psycopg2.extras import RealDictCursor, execute_values
 
 from app.common.sql_statements import INSERT_RELATIVES_SQL, GET_CITIZENS_SQL_WITH_RELATIVES
-from .sql_statements import GET_RELATIVE_IDS, DELETE_RELATIVE_IDS, GET_CITIZEN_SQL, \
+from .sql_statements import DELETE_RELATIVE_IDS, GET_CITIZEN_SQL, \
     GET_CITIZEN_SQL_WITH_RELATIVES, UPDATE_CITIZEN_SQL
 from ..common.base_service import get_citizens as _get_citizens
 from ..common.sql_statements import IS_TABLE_EXISTS
@@ -21,14 +21,6 @@ def has_not_existing_citizens(citizen_ids, import_id, citizen_id):
         res = cursor.fetchone()
 
     return not res['bool']
-
-
-def get_citizen_relatives(import_id, citizen_id):
-    with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
-        cursor.execute(GET_RELATIVE_IDS.format(import_id=import_id, citizen_id=citizen_id))
-        relative_ids = cursor.fetchall()
-
-    return {value['relative_citizen_id'] for value in relative_ids}
 
 
 def delete_citizen_relatives(import_id, citizen_id, to_delete_rel_ids):
@@ -56,34 +48,6 @@ def get_citizen(import_id, citizen_id, with_relatives=False):
     return citizen
 
 
-# !!
-def get_citizens(import_id):
-    with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
-        cursor.execute(GET_CITIZENS_SQL_WITH_RELATIVES.format(import_id=import_id))
-        citizens = cursor.fetchall()
-
-    return citizens
-
-
-# def get_citizens(import_id):
-# with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
-#     cursor.execute(GET_CITIZENS_SQL_WITH_RELATIVES.format(import_id=import_id))
-#     citizens = cursor.fetchall()
-#
-# return citizens
-
-
-# def get_citizens(import_id, fields=None, with_relatives=True):
-#     _fields = ', '.join(fields) if fields else '*'
-#
-#     sql = GET_CITIZENS_SQL_WITH_RELATIVES if with_relatives else GET_CITIZENS_WITHOUT_RELATIVES
-#     sql = sql.format(fields=_fields, import_id=import_id)
-#
-#     with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
-#         cursor.execute(sql)
-#         citizens = cursor.fetchall()
-#
-#     return citizens
 def get_citizens(import_id, fields=None, with_relatives=True):
     return _get_citizens(import_id, fields, with_relatives)
 

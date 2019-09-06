@@ -12,6 +12,9 @@ def handle_citizen_update(import_id):
         abort(400, 'Bad identifiers')
 
     citizens = analytic_service.get_citizens(import_id, fields=['citizen_id, birth_date'], with_relatives=False)
+    # citizens = analytic_service.get(import_id, fields=['citizen_id, birth_date'], with_relatives=False)
+
+    # current_relative_ids = citizen_repository.get_citizen_relatives(import_id, citizen_id)
 
     # - [x] Take citizen_id, birthday from imports - put to list
     # - [ ] Take relatives - put to hm: {citizen_id: { relatives: [], birthday: '01.01.2019' }}

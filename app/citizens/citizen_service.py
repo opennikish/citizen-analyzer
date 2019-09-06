@@ -1,6 +1,6 @@
 from werkzeug.exceptions import abort
 
-from ..common.base_service import verify_table_exists, get_citizens as _get_citizens
+from ..common.base_service import verify_table_exists, get_citizens as _get_citizens, get_citizen_relatives
 from . import citizen_repository
 from app.common.validation_service import validate_citizen
 
@@ -30,7 +30,7 @@ def update_relatives(new_citizen, import_id, citizen_id):
     if citizen_repository.has_not_existing_citizens(new_citizen['relatives'], import_id, citizen_id):
         abort(400, "Non existing citizen IDs")
     new_relative_ids = set(new_citizen['relatives'])
-    current_relative_ids = citizen_repository.get_citizen_relatives(import_id, citizen_id)
+    current_relative_ids = get_citizen_relatives(citizen_id, import_id)
     if current_relative_ids != new_relative_ids:
         _update_relatives(import_id, citizen_id, current_relative_ids, new_relative_ids)
 

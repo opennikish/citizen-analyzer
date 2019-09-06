@@ -11,3 +11,8 @@ def get_citizens(import_id, fields=None, with_relatives=True):
     verify_table_exists("import_{}".format(import_id))
 
     return base_repository.get_citizens(import_id, fields, with_relatives)
+
+
+def get_citizen_relatives(citizen_id, import_id):
+    current_relative_ids = base_repository.get_citizen_relatives(import_id, citizen_id)
+    return current_relative_ids
