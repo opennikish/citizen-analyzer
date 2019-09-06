@@ -14,10 +14,6 @@ GET_CITIZEN_SQL_WITH_RELATIVES = '''SELECT citizen_id, town, street, building, a
     FROM import_{import_id} as i
     WHERE i.citizen_id = {citizen_id};'''
 
-GET_CITIZENS_SQL_WITH_RELATIVES = '''SELECT citizen_id, town, street, building, apartment, name, birth_date, gender,
-    array(select relative_citizen_id from relatives_{import_id} as r where r.citizen_id = i.citizen_id) as relatives 
-    FROM import_{import_id} as i;'''
-
 UPDATE_CITIZEN_SQL = '''UPDATE import_{import_id}
 SET {updated_params_string}
 WHERE citizen_id = {citizen_id};'''

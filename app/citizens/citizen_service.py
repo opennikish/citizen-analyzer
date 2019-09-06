@@ -1,6 +1,6 @@
 from werkzeug.exceptions import abort
 
-from ..common.base_service import verify_table_exists
+from ..common.base_service import verify_table_exists, get_citizens as _get_citizens
 from . import citizen_repository
 from app.common.validation_service import validate_citizen
 
@@ -60,6 +60,4 @@ def _update_relatives(import_id, citizen_id, current_rel_ids, new_rel_ids):
 
 
 def get_citizens(import_id):
-    verify_table_exists("import_{}".format(import_id))
-
-    return citizen_repository.get_citizens(import_id)
+    return _get_citizens(import_id=import_id)

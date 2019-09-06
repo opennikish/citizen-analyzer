@@ -1,0 +1,13 @@
+from werkzeug.exceptions import abort
+from . import base_repository
+
+
+def verify_table_exists(table_name):
+    if not base_repository.is_table_exists(table_name):
+        abort(404, 'Resource not found')
+
+
+def get_citizens(import_id, fields=None, with_relatives=True):
+    verify_table_exists("import_{}".format(import_id))
+
+    return base_repository.get_citizens(import_id, fields, with_relatives)

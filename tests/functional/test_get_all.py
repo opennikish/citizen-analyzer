@@ -18,6 +18,13 @@ def test_return_valid_response(client):
     assert 'data' in response_json
     assert type(response_json['data']) is list
     assert len(response_json['data']) == len(expected_citizens_json['citizens'])
+
+    print('=================')
+    print(response_json['data'][0].keys())
+    print('-------------')
+    print(expected_citizens_json['citizens'][0])
+    print('=================')
+
     assert response_json['data'] == expected_citizens_json['citizens']
 
 
