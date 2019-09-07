@@ -16,3 +16,8 @@ def get_citizens(import_id, fields=None, with_relatives=True):
 def get_citizen_relatives(citizen_id, import_id):
     current_relative_ids = base_repository.get_citizen_relatives(import_id, citizen_id)
     return current_relative_ids
+
+
+def get_relatives(import_id):
+    relative_ids = base_repository.get_relatives(import_id)
+    return relative_ids

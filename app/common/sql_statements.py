@@ -9,3 +9,5 @@ GET_CITIZENS_SQL_WITH_RELATIVES = '''SELECT {fields},
 GET_CITIZENS_WITHOUT_RELATIVES = '''SELECT {fields} FROM import_{import_id};'''
 
 GET_RELATIVE_IDS = '''SELECT relative_citizen_id FROM relatives_{import_id} WHERE citizen_id = {citizen_id};'''
+
+GET_RELATIVE_IDS_ALL = '''SELECT citizen_id, relative_citizen_id FROM relatives_{import_id};'''

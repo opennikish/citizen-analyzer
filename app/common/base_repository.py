@@ -2,7 +2,7 @@ from flask import g
 from psycopg2.extras import RealDictCursor
 
 from .sql_statements import IS_TABLE_EXISTS, GET_CITIZENS_WITHOUT_RELATIVES, GET_CITIZENS_SQL_WITH_RELATIVES, \
-    GET_RELATIVE_IDS
+    GET_RELATIVE_IDS, GET_RELATIVE_IDS_ALL
 
 
 def is_table_exists(import_table):
@@ -32,3 +32,11 @@ def get_citizen_relatives(import_id, citizen_id):
         relative_ids = cursor.fetchall()
 
     return {value['relative_citizen_id'] for value in relative_ids}
+
+
+def get_relatives(import_id):
+    with g.db_conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute(GET_RELATIVE_IDS_ALL.format(import_id=import_id))
+        relative_ids = cursor.fetchall()
+
+    return relative_ids
