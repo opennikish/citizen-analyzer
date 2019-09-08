@@ -12,14 +12,13 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     core.init_app(app)
-    imports.init_app(app)
-    citizens.init_app(app)
-    analytics.init_app(app)
 
+    features = [imports, citizens, analytics]
     providers = []
-    providers.extend(imports.get_providers())
-    providers.extend(citizens.get_providers())
-    providers.extend(analytics.get_providers())
+
+    for feature in features:
+        feature.init_app(app)
+        providers.extend(feature.get_providers())
 
     FlaskInjector(app=app, modules=providers)
 
