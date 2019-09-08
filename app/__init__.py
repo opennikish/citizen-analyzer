@@ -1,4 +1,5 @@
 from flask import Flask
+from flask_injector import FlaskInjector
 
 from app import core, imports, citizens, analytics
 
@@ -14,5 +15,12 @@ def create_app(test_config=None):
     imports.init_app(app)
     citizens.init_app(app)
     analytics.init_app(app)
+
+    providers = []
+    providers.extend(imports.get_providers())
+    providers.extend(citizens.get_providers())
+    providers.extend(analytics.get_providers())
+
+    FlaskInjector(app=app, modules=providers)
 
     return app
