@@ -8,8 +8,6 @@ from .import_repository import ImportRepository
 class ImportService(BaseService):
     def __init__(self, repository: ImportRepository):
         super().__init__(repository)
-        # super(BaseService, self).__init__()
-        # self.repository = repository
 
     def import_citizens(self, citizens):
         validate_citizens(citizens)
