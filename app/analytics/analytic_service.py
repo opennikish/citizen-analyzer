@@ -7,6 +7,7 @@ class AnalyticService(BaseService):
         super().__init__(repository)
 
     def generate_gift_stat(self, import_id):
+        self.verify_table_exists("import_{}".format(import_id))
         citizens = self.get_citizens(import_id, fields=['citizen_id, birth_date'], with_relatives=False)
         relatives_hm = self._get_relatives_hm(import_id)
 
@@ -28,7 +29,6 @@ class AnalyticService(BaseService):
                 relatives_hm[citizen_id] = {'relatives': [relative['relative_citizen_id']]}
 
         return relatives_hm
-
 
     def _assign_dates(self, citizens, relatives_hm):
         for citizen in citizens:

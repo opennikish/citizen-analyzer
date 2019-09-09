@@ -1,0 +1,73 @@
+{
+  "data": {
+    "1": [
+      {
+        "citizen_id": 2,
+        "presents": 1
+      },
+      {
+        "citizen_id": 3,
+        "presents": 1
+      },
+      {
+        "citizen_id": 4,
+        "presents": 1
+      }
+    ],
+    "2": [
+      {
+        "citizen_id": 1,
+        "presents": 1
+      }
+    ],
+    "3": [
+      {
+        "citizen_id": 1,
+        "presents": 1
+      },
+      {
+        "citizen_id": 5,
+        "presents": 1
+      },
+      {
+        "citizen_id": 6,
+        "presents": 1
+      },
+      {
+        "citizen_id": 7,
+        "presents": 1
+      }
+    ],
+    "4": [],
+    "5": [
+      {
+        "citizen_id": 1,
+        "presents": 1
+      },
+      {
+        "citizen_id": 2,
+        "presents": 3
+      }
+    ],
+    "6": [],
+    "7": [
+      {
+        "citizen_id": 9,
+        "presents": 1
+      },
+      {
+        "citizen_id": 10,
+        "presents": 1
+      },
+      {
+        "citizen_id": 8,
+        "presents": 2
+      }
+    ],
+    "8": [],
+    "9": [],
+    "10": [],
+    "11": [],
+    "12": []
+  }
+}
