@@ -18,6 +18,9 @@ class AnalyticService(BaseService):
 
         return gift_stat
 
+    def get_citizen_ages_group_by_town(self, import_id):
+        return self.repository.get_citizen_ages_group_by_town(import_id)
+
     def _get_relatives_hm(self, import_id):
         relatives = self.get_relatives(import_id)
         relatives_hm = {}
