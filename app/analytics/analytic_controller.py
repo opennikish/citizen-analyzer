@@ -1,11 +1,9 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, current_app
 from werkzeug.exceptions import abort
 
 from .analytic_service import AnalyticService
 
 bp = Blueprint("analytic", __name__)
-
-AGE_PERCENTILES = [50, 75, 99]
 
 
 @bp.route("/imports/<int:import_id>/citizens/birthdays", methods=('GET',))
@@ -23,6 +21,7 @@ def get_age_stat_by_towns(import_id, analytic_service: AnalyticService):
     if import_id <= 0:
         abort(400, 'Bad identifiers')
 
-    res = analytic_service.get_age_stat_by_towns(import_id, AGE_PERCENTILES)
+    # age_stat = analytic_service.get_age_stat_by_towns(import_id, AGE_PERCENTILES)
+    age_stat = analytic_service.get_age_stat_by_towns(import_id, current_app.config.get('AGE_PERCENTILES'))
 
-    return jsonify({'data': res}), 200
+    return jsonify({'data': age_stat}), 200
