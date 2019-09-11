@@ -1,4 +1,5 @@
 from collections import Counter
+import numpy as np
 from ..common.base_service import BaseService
 
 
@@ -18,7 +19,23 @@ class AnalyticService(BaseService):
 
         return gift_stat
 
-    def get_citizen_ages_group_by_town(self, import_id):
+    def get_age_stat_by_towns(self, import_id, percentiles):
+        self.verify_table_exists("import_{}".format(import_id))
+
+        percentiles_keys = list(map(lambda p: 'p' + str(p), percentiles))
+
+        ages_by_towns = self._get_citizen_ages_group_by_town(import_id)
+
+        res = []
+        for x in ages_by_towns:
+            res_item = {'town': x['town']}
+            percentiles_values = np.percentile(x['ages'], percentiles, interpolation='linear')
+            res_item.update(dict(zip(percentiles_keys, [round(float(p), 2) for p in percentiles_values])))
+            res.append(res_item)
+
+        return res
+
+    def _get_citizen_ages_group_by_town(self, import_id):
         return self.repository.get_citizen_ages_group_by_town(import_id)
 
     def _get_relatives_hm(self, import_id):
